@@ -1,0 +1,1 @@
+- [Screening and speech constraints](screening-permissions.md) — electronic questionnaire licensing and cloud-speech privacy limits.

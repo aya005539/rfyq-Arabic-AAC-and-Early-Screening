@@ -1,0 +1,92 @@
+Build a complete, highly accessible, sensory-friendly offline-first Progressive Web App (PWA) MVP named "رفيق" designed for parents of children with autism. The application combines an M-CHAT-R/F early screening questionnaire with an interactive Arabic Augmentative and Alternative Communication (AAC) board, utilizing browser local storage and client-side logic only.
+
+---
+
+### Core Architecture, Navigation & Design System
+
+1. *Welcome / Landing View (Default Home Screen)*:
+   - Set the initial default view to a welcoming, calm Landing Page containing:
+     * Privacy & Offline Badge at top: "يعمل بدون اتصال ويحفظ بياناتك على جهازك بخصوصية تامة"
+     * Main Header: "رفيق – تواصل أسهل، يوم أهدأ"
+     * Subtitle: "مساحتكِ الآمنة لتقييم التطور النمائي ومساعدة طفلكِ على التعبير عن احتياجاته بسهولة."
+     * Two primary CTA (Call to Action) Cards:
+       1. "التقييم المبكر (M-CHAT-R)" -> Directs user to start the screening test.
+       2. "لوحة التواصل (AAC)" -> Directs user directly to the interactive communication cards.
+
+2. *Navigation Bar*:
+   - Fixed top navbar with clean icons & titles in this logical order:
+     1. الرئيسية (Home)
+     2. التقييم المبكر (M-CHAT-R)
+     3. لوحة التواصل (AAC)
+     4. نتائجي المحفوظة (Saved Results)
+
+3. *Privacy, Storage & Offline Capabilities*:
+   - Save all assessment results and custom cards strictly in browser localStorage.
+   - Do NOT require user login, backend server, or external database connection.
+   - PWA ready: enable offline availability so cards and screens work smoothly everywhere.
+   - High contrast Arabic typography with soft pastel accents to avoid visual and sensory overload.
+
+---
+
+### Module 1: Interactive AAC Communication Board, Custom Card Creator & Sentence Builder
+
+1. *Card Grid & Categories*:
+   - Assign soft, pastel-tinted background colors based on category:
+     * "احتياجات أساسية": Soft Blue background (#E0F2FE)
+     * "مشاعر وأحاسيس": Soft Warm/Pink background (#FCE7F3)
+     * "أنشطة وألعاب": Soft Green background (#DCFCE7)
+     * "تواصل الاجتماعي": Soft Purple background (#F3E8FF)
+   - Replace small line icons with large, high-expressive, colorful Emojis centered on each card (e.g., 🥛 for "حليب", 🥤 for "عصير", 🌊/🚽 for "حمام", 🛌 for "نوم", 🍕/🍲 for "طعام", 😊 for "سعيد", 😡 for "غاضب", 🧸 for "أريد أن ألعب", 📺 for "تلفاز").
+   - Make cards slightly larger with smooth rounded corners, subtle drop shadows, and bold Arabic labels underneath.
+   - Add click animations: when tapped, cards scale up briefly (transform: scale(1.05)) with a gentle glow/ripple effect.
+
+2. *Custom Card Creator (إضافة بطاقة مخصصة)*:
+   - Include a simple, intuitive "إضافة بطاقة جديدة +" button on the AAC board.
+   - Opening it displays a small modal/form allowing parents to:
+     * Enter card label in Arabic (e.g., "لعبة مفضلة").
+     * Choose an Emoji or icon representation.
+     * Select a category.
+   - Save custom cards into localStorage so they persist permanently alongside default cards.
+
+3. *AAC Sentence Builder Bar*:
+   - Add a "Sentence Strip" pinned at the top of the AAC screen.
+   - Tapping any card appends its icon and label into the Sentence Strip.
+   - Include a "Speak Sentence" (تسميع الجملة) button to pronounce the accumulated sequence consecutively, and a "Clear" (مسح) button to reset the strip.
+
+4. *Arabic TTS Logic & Cloud Fallback*:
+   - Synthesize Arabic speech (ar-SA) on card tap or "Speak Sentence" action.
+   - First check if standard window.speechSynthesis has an active Arabic voice. If unavailable or silent, automatically fallback to a cloud HTML5 audio endpoint (e.g., Google Translate TTS / ResponsiveVoice / direct Audio element) so speech plays consistently across Windows, Chrome, and iOS without requiring local OS voice packs.
+
+---
+
+### Module 2: M-CHAT-R/F Screening Questionnaire
+
+1. *Questionnaire Workflow*:
+   - Ask for the child's age in months before starting (valid for ages 16–30 months).
+   - Present the 20 official M-CHAT-R screening questions in clear Arabic with Yes/No buttons.
+   - Include a visual Progress Bar showing question progress (e.g., "السؤال 5 من 20").
+
+2. *Risk Score Calculation & Explanatory Guidance*:
+   - Calculate total risk score automatically upon completion.
+   - Display a prominent result card with clean typography and explicit explanatory text for all three risk levels under the score and badge:
+     * *Low Risk (0–2 points / مؤشر منخفض)*:
+       - Headline Badge: "مؤشر خطر منخفض"
+       - Explanation Text: "تظهر النتائج أن تطور طفلك النمائي وسلوكه ضمن الحدود الطبيعية المعتادة لهذا العمر. يُنصح بمتابعة الفحوصات دورياً لدى طبيب الأطفال."
+     * *Medium Risk (3–7 points / مؤشر متوسط)*:
+       - Headline Badge: "مؤشر خطر متوسط"
+       - Explanation Text: "توجد بعض العلامات السلوكية التي تتطلب المتابعة والاهتمام. يُوصى بإجراء التقييم المتابع (M-CHAT-R/F) أو استشارة أخصائي نمو وتطور للحصول على تقييم أوضح."
+     * *High Risk (8–20 points / مؤشر مرتفع)*:
+       - Headline Badge: "مؤشر خطر مرتفع"
+       - Explanation Text: "تظهر النتائج وجود مؤشرات قوية تستدعي الانتباه والتقييم المتخصص. يُوصى بشدة بالتوجّه المباشر لطبيب أطفال أو أخصائي نمو وتطور لإجراء تشخيص شامل ومبكر."
+   - Display a medical disclaimer: "هذا التقييم أداة مسح مبدئية ولا يعتبر تشخيصاً طبياً نهائياً دون فحص سريري معتمد."
+
+---
+
+### Module 3: Saved Results & Report Export/Print
+
+1. *Saved Results Tab ("نتائجي المحفوظة")*:
+   - List saved past screening attempts from localStorage showing the date, child's age, score, and risk badge with its full explanatory text.
+
+2. *Result Export / Print Feature*:
+   - Add a "طباعة / حفظ التقرير (Print Report)" button next to each saved result card.
+   - When clicked, trigger browser print view (window.print()) formatted cleanly with the test date, child's age in months, total score, risk level badge, complete explanatory guidance, and official medical specialist note
