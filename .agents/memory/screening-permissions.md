@@ -13,4 +13,4 @@ Do not claim universal offline audio or that spoken text always stays on-device.
 
 **Why:** The user now explicitly requests browser Web Speech only, no external speech providers or API keys. Browser/OS Arabic voice availability and quality vary; some native voices use network services internally.
 
-**How to apply:** Use cleaned speech text without changing vocalized display labels. Refresh voices asynchronously, but never delay a user's speech request while waiting for them: this can lose mobile user activation. Speak immediately with ar-SA even without a voice object. Keep playback errors off-screen. Do not reintroduce external providers, API keys, or embedded engines without a new request. Do not promise universal natural speech or offline voice availability.
+**How to apply:** The user explicitly reset speech to a minimal direct native call: cleaned text, ar-SA, rate 0.85, pitch 1, cancel immediately before speak. Do not restore voice initialization, caching, timers, custom error handlers, or provider fallbacks without a new request. Keep vocalized display labels unchanged. Do not promise universal natural speech or offline voice availability.

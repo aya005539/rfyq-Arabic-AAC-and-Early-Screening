@@ -4,7 +4,7 @@ import arabicPickerLabels from 'emoji-picker-element/i18n/ar';
 import emojiDataUrl from 'emoji-picker-element-data/en/emojibase/data.json?url';
 import { Volume2, Trash2, Plus, Delete, AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { cancelSpeech, playCardAudio } from '@/lib/speech';
+import { cancelSpeech, speak } from '@/lib/speech';
 import { loadCustomCards, loadCustomCategories, newId, saveCustomCards, saveCustomCategory, StorageError, type AacCard, type Category, type CustomCategory } from '@/lib/storage';
 
 type CategoryStyle = { label: string; bg: string; ring: string };
@@ -75,7 +75,7 @@ export default function AacPage() {
 
   function tap(card: AacCard) {
     setStrip((s) => [...s, card]);
-    playCardAudio(card.label);
+    speak(card.label);
   }
 
   function removeCustom(id: string) {
@@ -115,7 +115,7 @@ export default function AacPage() {
           <button onClick={() => setStrip((s) => s.slice(0, -1))} disabled={!strip.length} aria-label="حذف آخر بطاقة" data-testid="button-backspace" className="grid size-12 place-items-center rounded-2xl bg-muted disabled:opacity-40">
             <Delete aria-hidden />
           </button>
-          <button onClick={() => playCardAudio(strip.map((c) => c.label).join(' '))} disabled={!strip.length} aria-label="انطقي الجملة" data-testid="button-speak" className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground disabled:opacity-40">
+          <button onClick={() => speak(strip.map((c) => c.label).join(' '))} disabled={!strip.length} aria-label="انطقي الجملة" data-testid="button-speak" className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground disabled:opacity-40">
             <Volume2 aria-hidden />
           </button>
           <button onClick={() => setStrip([])} disabled={!strip.length} aria-label="مسح الجملة" data-testid="button-clear" className="grid size-12 place-items-center rounded-2xl bg-[#FFE4E6] text-[#881337] disabled:opacity-40">
