@@ -5,7 +5,7 @@ import emojiDataUrl from 'emoji-picker-element-data/en/emojibase/data.json?url';
 import { Volume2, Trash2, Plus, Delete, AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cancelSpeech, speak } from '@/lib/speech';
-import { loadCustomCards, loadCustomCategories, newId, saveCustomCards, saveCustomCategory, StorageError, type AacCard, type Category, type CustomCategory } from '@/lib/storage';
+import { loadCustomCards, loadCustomCategories, newId, recordAacUsage, saveCustomCards, saveCustomCategory, StorageError, type AacCard, type Category, type CustomCategory } from '@/lib/storage';
 
 type CategoryStyle = { label: string; bg: string; ring: string };
 const CATS: Record<'needs' | 'emotions' | 'activities' | 'social', CategoryStyle> = {
@@ -76,6 +76,11 @@ export default function AacPage() {
   function tap(card: AacCard) {
     setStrip((s) => [...s, card]);
     speak(card.label);
+    try {
+      recordAacUsage({ id: card.id, label: card.label });
+    } catch (e) {
+      setLoadError(e instanceof StorageError ? e.message : 'تعذّر تسجيل استخدام البطاقة.');
+    }
   }
 
   function removeCustom(id: string) {

@@ -30,9 +30,65 @@ export interface AacCard {
 const REPORTS_KEY = 'rafiq.reports.v1';
 const CARDS_KEY = 'rafiq.customCards.v1';
 const CATEGORIES_KEY = 'rafiq.customCategories.v1';
+const USAGE_KEY = 'rafiq.aacUsage.v1';
 const STANDARD_CATEGORY_LABELS = ['احتياجات', 'مشاعر', 'أنشطة', 'اجتماعي'];
 
 export class StorageError extends Error {}
+
+export interface AacUsageEntry {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface AacUsage {
+  totalClicks: number;
+  cards: AacUsageEntry[];
+}
+
+function validateAacUsage(value: unknown): AacUsage {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new StorageError('بيانات استخدام لوحة التواصل غير صالحة.');
+  const usage = value as Partial<AacUsage>;
+  if (!Number.isSafeInteger(usage.totalClicks) || (usage.totalClicks ?? -1) < 0 || !Array.isArray(usage.cards)) {
+    throw new StorageError('بيانات استخدام لوحة التواصل غير صالحة.');
+  }
+  const ids = new Set<string>();
+  let sum = 0;
+  for (const entry of usage.cards) {
+    if (!entry || typeof entry !== 'object' ||
+        typeof entry.id !== 'string' || !entry.id.trim() || entry.id.length > 200 ||
+        typeof entry.label !== 'string' || !entry.label.trim() || entry.label.length > 100 ||
+        !Number.isSafeInteger(entry.count) || entry.count < 1 || ids.has(entry.id)) {
+      throw new StorageError('بيانات استخدام لوحة التواصل غير صالحة.');
+    }
+    ids.add(entry.id);
+    sum += entry.count;
+  }
+  if (!Number.isSafeInteger(sum) || sum !== usage.totalClicks) throw new StorageError('بيانات استخدام لوحة التواصل غير صالحة.');
+  return usage as AacUsage;
+}
+
+export function loadAacUsage(): AacUsage {
+  return validateAacUsage(read<unknown>(USAGE_KEY, { totalClicks: 0, cards: [] }));
+}
+
+export function recordAacUsage(card: { id: string; label: string }): void {
+  if (!card || typeof card.id !== 'string' || !card.id.trim() || card.id.length > 200 ||
+      typeof card.label !== 'string' || !card.label.trim() || card.label.length > 100) {
+    throw new StorageError('لا يمكن تسجيل استخدام بطاقة غير صالحة.');
+  }
+  const usage = loadAacUsage();
+  const existing = usage.cards.find((entry) => entry.id === card.id);
+  if (usage.totalClicks === Number.MAX_SAFE_INTEGER || existing?.count === Number.MAX_SAFE_INTEGER) {
+    throw new StorageError('بلغ عدّاد الاستخدام الحد الأقصى، وتعذّر تسجيل النقرة.');
+  }
+  write(USAGE_KEY, {
+    totalClicks: usage.totalClicks + 1,
+    cards: existing
+      ? usage.cards.map((entry) => entry.id === card.id ? { ...entry, label: card.label, count: entry.count + 1 } : entry)
+      : [...usage.cards, { id: card.id, label: card.label, count: 1 }],
+  });
+}
 
 function read<T>(key: string, fallback: T): T {
   let raw: string | null;
@@ -56,7 +112,7 @@ function write(key: string, value: unknown) {
     const quota = e instanceof DOMException && (e.name === 'QuotaExceededError' || e.code === 22);
     throw new StorageError(
       quota
-        ? 'امتلأت مساحة التخزين في جهازكِ. احذفي بعض التقارير القديمة ثم حاولي مجدداً.'
+        ? 'امتلأت مساحة التخزين في جهازكِ. احذفي بعض البيانات المحلية ثم حاولي مجدداً.'
         : 'تعذّر الحفظ في التخزين المحلي. تأكدي من أن المتصفح يسمح بحفظ البيانات.',
     );
   }

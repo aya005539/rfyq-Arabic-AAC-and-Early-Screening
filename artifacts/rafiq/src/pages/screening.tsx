@@ -73,7 +73,6 @@ export default function ScreeningPage() {
           هذه الأسئلة مبنية على أداة المسح المبكر (M-CHAT-R) كاستبيان أولي استرشادي، ولا تُعد تشخيصاً طبياً نهائياً أو بديلاً عن استشارة الأخصائي الطبي وتطبيقه لأداة المتابعة الرسمية.
         </p>
         <p className="mt-2 text-sm">
-          صياغة الأسئلة المقدّمة من المستخدم ليست نسخة إلكترونية رسمية معتمدة من M-CHAT-R/F، ولا يتضمن التطبيق مقابلة المتابعة. يتطلب نشر الأداة الرسمية إلكترونياً إذناً من أصحاب الحقوق.{' '}
           <a href={LICENSE} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline underline-offset-4">
             استفسار الترخيص <ExternalLink className="inline size-4" aria-hidden /><span className="sr-only">(يفتح في نافذة جديدة)</span>
           </a>

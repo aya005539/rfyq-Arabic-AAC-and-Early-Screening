@@ -10,6 +10,10 @@ export function RiskBadge({ score }: { score: number }) {
   );
 }
 
+export function ScoreValue({ score }: { score: number }) {
+  return <span dir="rtl" className="inline-flex flex-row items-baseline gap-1"><span dir="ltr">{score}</span><span>من</span><span dir="ltr">20</span></span>;
+}
+
 export function ResultCard({ report }: { report: ScreeningReport }) {
   const level = riskFor(report.score);
   const m = RISK_META[level];
@@ -22,7 +26,7 @@ export function ResultCard({ report }: { report: ScreeningReport }) {
         </p>
       </div>
       <p className="mt-3 font-display text-2xl text-foreground" data-testid="text-score">
-        نتيجة المسح المبكر: {report.score} / 20
+        نتيجة المسح المبكر: <ScoreValue score={report.score} />
       </p>
       <h3 className="mt-5 font-bold text-lg">ماذا تعني النتيجة؟</h3>
       <ul className="mt-2 space-y-2 list-disc ps-5 text-base">
@@ -30,11 +34,6 @@ export function ResultCard({ report }: { report: ScreeningReport }) {
           <li key={g}>{g}</li>
         ))}
       </ul>
-      <p className="mt-4 text-sm text-muted-foreground">
-        {report.manual !== false
-          ? 'سجل سابق: أُدخلت النتيجة بواسطة المستخدم. لم تُعد حسابها من الأسئلة، ولا تتضمن مقابلة المتابعة.'
-          : 'حُسبت النتيجة من الإجابات على صياغة الأسئلة التي قدّمها المستخدم، وليست نسخة إلكترونية رسمية معتمدة من الأداة، ولا تتضمن مقابلة المتابعة.'}
-      </p>
       <p className="mt-4 flex gap-2 rounded-2xl bg-card/80 border border-border p-3 text-sm font-semibold" data-testid="text-disclaimer">
         <ShieldAlert className="size-5 shrink-0 text-primary" aria-hidden />
         {DISCLAIMER}

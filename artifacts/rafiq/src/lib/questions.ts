@@ -23,9 +23,13 @@ export const QUESTIONS: { id: number; text: string; riskAnswer: Answer }[] = [
   { id: 20, text: "هل يحب طفلكِ الأنشطة الحركة العنيفة أو التأرجح؟", riskAnswer: "لا" },
 ];
 
+export function isRiskAnswer(index: number, answer: Answer): boolean {
+  return QUESTIONS[index]?.riskAnswer === answer;
+}
+
 export function scoreAnswers(answers: (Answer | null)[]): number {
   if (answers.length !== QUESTIONS.length || answers.some((answer) => answer !== 'نعم' && answer !== 'لا')) {
     throw new Error('يجب الإجابة عن جميع الأسئلة العشرين.');
   }
-  return QUESTIONS.reduce((score, question, index) => score + Number(answers[index] === question.riskAnswer), 0);
+  return QUESTIONS.reduce((score, _, index) => score + Number(isRiskAnswer(index, answers[index] as Answer)), 0);
 }
