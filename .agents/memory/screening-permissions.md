@@ -11,12 +11,6 @@ Do not present an embedded M-CHAT-R/F questionnaire as ready to publish without 
 
 Do not claim universal offline audio or that spoken text always stays on-device.
 
-**Why:** The user subsequently explicitly requested ResponsiveVoice-first speech with native ar-SA fallback, replacing Google and the embedded engine. FREE_KEY previously returned “key not valid”; no cross-device or natural-voice guarantee is possible.
+**Why:** The user now explicitly requests browser Web Speech only, no external speech providers or API keys. Browser/OS Arabic voice availability and quality vary; some native voices use network services internally.
 
-**How to apply:** Disclose spoken-text sharing with ResponsiveVoice in existing copy. Use cleaned speech text without changing vocalized display labels. Preserve native fallback and no on-screen playback errors. Do not claim the supplied placeholder authorizes provider access or guarantees offline speech.
-
-Preserve the embedded engine's license notices and review GPL distribution obligations before distributing a modified engine or changing the product's licensing.
-
-**Why:** The Arabic-capable eSpeak NG WebAssembly fallback is GPL-3.0-or-later, not a permissively licensed browser library.
-
-**How to apply:** Retain the upstream source/build links and full license with the shipped assets.
+**How to apply:** Use cleaned speech text without changing vocalized display labels, await asynchronous Arabic voices, and keep playback errors off-screen. Do not reintroduce external providers, API keys, or embedded engines without a new request. Do not promise universal natural speech or offline voice availability.
