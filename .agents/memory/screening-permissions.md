@@ -11,9 +11,9 @@ Do not present an embedded M-CHAT-R/F questionnaire as ready to publish without 
 
 Do not claim universal offline audio or that spoken text always stays on-device.
 
-**Why:** The user rejected both ResponsiveVoice authorization and Google's public audio URLs after browser blocking issues. They require native Arabic speech followed by an embedded client-side engine, no external TTS requests, and no on-screen playback errors. Native OS voices may themselves be network-backed.
+**Why:** The user subsequently explicitly requested Google's keyless audio URL after native Arabic speech. It previously suffered browser blocking, so retain the embedded client-side engine as a final fallback. No on-screen playback errors are wanted; native OS voices may themselves also be network-backed.
 
-**How to apply:** Keep fallback assets same-origin and available to the offline cache. Do not reintroduce cloud TTS URLs or API keys. Unlock Web Audio synchronously from user gestures, before synthesis awaits. Browser start events cannot detect physical silence or muted speakers. The embedded engine sounds synthetic; do not promise a natural voice or universal offline operation before assets are downloaded.
+**How to apply:** Disclose spoken-text sharing with Google in existing copy. Keep embedded fallback assets same-origin and available to the offline cache. Do not promise the public audio URL is reliable or reintroduce API keys. Unlock Web Audio synchronously from user gestures, before synthesis awaits. Browser start events cannot detect physical silence or muted speakers. The embedded engine sounds synthetic; do not promise a natural voice or universal offline operation before assets are downloaded.
 
 Preserve the embedded engine's license notices and review GPL distribution obligations before distributing a modified engine or changing the product's licensing.
 

@@ -91,9 +91,51 @@ export function playCardAudio(text: string): void {
     try { getWorker().postMessage({ id: request, text: phoneticText }); } catch { /* Keep board usable. */ }
   }
 
+  let onlineStarted = false;
+  function playOnline() {
+    if (!active() || onlineStarted) return;
+    onlineStarted = true;
+    cleanup?.();
+    cleanup = null;
+    try { window.speechSynthesis?.cancel(); } catch { /* Browser policy. */ }
+    if (!navigator.onLine) { playEmbedded(); return; }
+    // Short requests avoid truncating longer sentences at the public endpoint.
+    const chunks = phoneticText.match(/[\s\S]{1,150}(?:\s|$)|[\s\S]{1,150}/gu) ?? [];
+    let index = 0;
+    function next() {
+      if (!active() || fellBack) return;
+      cleanup?.();
+      cleanup = null;
+      if (index >= chunks.length) return;
+      try {
+        const audio = new Audio(
+          'https://translate.google.com/translate_tts?ie=UTF-8&q='
+          + encodeURIComponent(chunks[index++]!.trim()) + '&tl=ar&client=tw-ob',
+        );
+        const timer = window.setTimeout(playEmbedded, 5000);
+        cleanup = () => {
+          window.clearTimeout(timer);
+          audio.onplaying = null;
+          audio.onended = null;
+          audio.onerror = null;
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+        };
+        audio.onplaying = () => window.clearTimeout(timer);
+        audio.onended = next;
+        audio.onerror = playEmbedded;
+        void audio.play().catch(() => {
+          if (active()) playEmbedded();
+        });
+      } catch { playEmbedded(); }
+    }
+    next();
+  }
+
   const synth = window.speechSynthesis;
   if (!synth || !('SpeechSynthesisUtterance' in window)) {
-    playEmbedded();
+    playOnline();
     return;
   }
   function tryNative() {
@@ -102,13 +144,13 @@ export function playCardAudio(text: string): void {
     cleanup = null;
     try {
       const voice = preferredArabicVoice(synth.getVoices());
-      if (!voice) { playEmbedded(); return; }
+      if (!voice) { playOnline(); return; }
       const utterance = new SpeechSynthesisUtterance(phoneticText);
-      utterance.lang = voice.lang;
+      utterance.lang = 'ar-SA';
       utterance.voice = voice;
       utterance.rate = 0.85;
       utterance.pitch = 1.1;
-      const timer = window.setTimeout(playEmbedded, 2500);
+      const timer = window.setTimeout(playOnline, 2500);
       cleanup = () => {
         window.clearTimeout(timer);
         utterance.onstart = null;
@@ -116,10 +158,10 @@ export function playCardAudio(text: string): void {
         utterance.onend = null;
       };
       utterance.onstart = () => window.clearTimeout(timer);
-      utterance.onerror = playEmbedded;
+      utterance.onerror = playOnline;
       utterance.onend = () => { cleanup?.(); cleanup = null; };
       synth.speak(utterance);
-    } catch { playEmbedded(); }
+    } catch { playOnline(); }
   }
   try {
     if (synth.getVoices().length) { tryNative(); return; }
@@ -130,5 +172,5 @@ export function playCardAudio(text: string): void {
       window.clearTimeout(timer);
       synth.removeEventListener('voiceschanged', loaded);
     };
-  } catch { playEmbedded(); }
+  } catch { playOnline(); }
 }
