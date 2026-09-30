@@ -13,4 +13,4 @@ Do not claim universal offline audio or that spoken text always stays on-device.
 
 **Why:** The user now explicitly requests browser Web Speech only, no external speech providers or API keys. Browser/OS Arabic voice availability and quality vary; some native voices use network services internally.
 
-**How to apply:** The user explicitly reset speech to a minimal direct native call: cleaned text, ar-SA, rate 0.85, pitch 1, cancel immediately before speak. Do not restore voice initialization, caching, timers, custom error handlers, or provider fallbacks without a new request. Keep vocalized display labels unchanged. Do not promise universal natural speech or offline voice availability.
+**How to apply:** The user subsequently requested explicit Arabic voice selection and asynchronous loading to avoid non-Arabic pronunciation. Prefer Google Arabic, then Microsoft Salma/Shakir/Naayf, then other Arabic voices. Keep vocalized labels unchanged. If no Arabic voice exists, warn only in the console and request ar-SA; do not claim that setting the language installs or guarantees an Arabic voice. Do not introduce external speech providers without a new request.
