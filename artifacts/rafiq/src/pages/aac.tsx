@@ -4,7 +4,7 @@ import arabicPickerLabels from 'emoji-picker-element/i18n/ar';
 import emojiDataUrl from 'emoji-picker-element-data/en/emojibase/data.json?url';
 import { Volume2, Trash2, Plus, Delete, AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { cancelSpeech, playCardAudio, unlockSpeechAudio } from '@/lib/speech';
+import { cancelSpeech, playCardAudio } from '@/lib/speech';
 import { loadCustomCards, loadCustomCategories, newId, saveCustomCards, saveCustomCategory, StorageError, type AacCard, type Category, type CustomCategory } from '@/lib/storage';
 
 type CategoryStyle = { label: string; bg: string; ring: string };
@@ -61,9 +61,7 @@ export default function AacPage() {
     }
   }, []);
   useEffect(() => {
-    document.addEventListener('pointerdown', unlockSpeechAudio, { once: true });
     return () => {
-      document.removeEventListener('pointerdown', unlockSpeechAudio);
       cancelSpeech();
     };
   }, []);
@@ -93,7 +91,7 @@ export default function AacPage() {
   return (
     <div>
       <h1 className="font-display text-3xl sm:text-4xl text-primary">لوحة التواصل</h1>
-      <p className="mt-1 text-muted-foreground">بطاقات كبيرة ملونة تخرج صوتاً عربياً واضحاً لمساعدة طفلك على التعبير عن احتياجاته. عند تعذّر صوت الجهاز، قد يُرسل نص النطق إلى Google عبر الإنترنت.</p>
+      <p className="mt-1 text-muted-foreground">بطاقات كبيرة ملونة تخرج صوتاً عربياً واضحاً لمساعدة طفلك على التعبير عن احتياجاته. قد يُرسل نص النطق إلى ResponsiveVoice عبر الإنترنت.</p>
       {loadError && (
         <p role="alert" className="mt-4 flex gap-2 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3 text-destructive font-semibold">
           <AlertCircle className="size-5 shrink-0" aria-hidden /> {loadError}
