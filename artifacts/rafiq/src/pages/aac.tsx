@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Volume2, Trash2, Plus, Delete, AlertCircle, X } from 'lucide-react';
+import { Volume2, Trash2, Plus, Delete, AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { CLOUD_DISCLOSURE, cancelSpeech, cloudConsent, setCloudConsent, speak } from '@/lib/speech';
+import { cancelSpeech, playCardAudio } from '@/lib/speech';
 import { loadCustomCards, newId, saveCustomCards, StorageError, type AacCard, type Category } from '@/lib/storage';
 
 const CATS: Record<Category, { label: string; bg: string; ring: string }> = {
@@ -35,15 +35,11 @@ const DEFAULTS: AacCard[] = [
 ];
 
 export default function AacPage() {
-  const [cloudEnabled, setCloudEnabled] = useState(() => {
-    try { return cloudConsent(); } catch { return false; }
-  });
   const [custom, setCustom] = useState<AacCard[]>([]);
   const [loadError, setLoadError] = useState('');
   const [filter, setFilter] = useState<Category | 'all'>('all');
   const [strip, setStrip] = useState<AacCard[]>([]);
   const [open, setOpen] = useState(false);
-  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     try {
@@ -57,23 +53,9 @@ export default function AacPage() {
   const all = [...DEFAULTS, ...custom];
   const shown = filter === 'all' ? all : all.filter((c) => c.category === filter);
 
-  function say(text: string) {
-    speak(text, cloudEnabled, setNotice);
-  }
-
-  function toggleCloud(enabled: boolean) {
-    try {
-      setCloudConsent(enabled);
-      setCloudEnabled(enabled);
-      setNotice('');
-    } catch {
-      setNotice('تعذّر حفظ اختيار الصوت السحابي على هذا الجهاز. اسمحي بالتخزين المحلي ثم أعيدي المحاولة.');
-    }
-  }
-
   function tap(card: AacCard) {
     setStrip((s) => [...s, card]);
-    say(card.label);
+    playCardAudio(card.label);
   }
 
   function removeCustom(id: string) {
@@ -89,15 +71,7 @@ export default function AacPage() {
   return (
     <div>
       <h1 className="font-display text-3xl sm:text-4xl text-primary">لوحة التواصل</h1>
-      <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة.</p>
-
-      <div className="mt-4 rounded-2xl border border-border bg-card p-4">
-        <label className="flex items-center gap-3 font-bold">
-          <input type="checkbox" checked={cloudEnabled} onChange={(e) => toggleCloud(e.target.checked)} className="size-5 accent-primary" data-testid="toggle-cloud-speech" />
-          السماح بالصوت السحابي عند تعذّر النطق العربي المحلي
-        </label>
-        <p className="mt-2 text-sm text-muted-foreground">{CLOUD_DISCLOSURE}</p>
-      </div>
+      <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة. قد يُرسل نص النطق إلى ResponsiveVoice عبر الإنترنت.</p>
       {loadError && (
         <p role="alert" className="mt-4 flex gap-2 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3 text-destructive font-semibold">
           <AlertCircle className="size-5 shrink-0" aria-hidden /> {loadError}
@@ -121,19 +95,13 @@ export default function AacPage() {
           <button onClick={() => setStrip((s) => s.slice(0, -1))} disabled={!strip.length} aria-label="حذف آخر بطاقة" data-testid="button-backspace" className="grid size-12 place-items-center rounded-2xl bg-muted disabled:opacity-40">
             <Delete aria-hidden />
           </button>
-          <button onClick={() => say(strip.map((c) => c.label).join(' '))} disabled={!strip.length} aria-label="انطقي الجملة" data-testid="button-speak" className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground disabled:opacity-40">
+          <button onClick={() => playCardAudio(strip.map((c) => c.label).join(' '))} disabled={!strip.length} aria-label="انطقي الجملة" data-testid="button-speak" className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground disabled:opacity-40">
             <Volume2 aria-hidden />
           </button>
           <button onClick={() => setStrip([])} disabled={!strip.length} aria-label="مسح الجملة" data-testid="button-clear" className="grid size-12 place-items-center rounded-2xl bg-[#FFE4E6] text-[#881337] disabled:opacity-40">
             <Trash2 aria-hidden />
           </button>
         </div>
-        {notice && (
-          <p role="status" className="mt-2 text-sm font-semibold text-[#78350F] flex items-center gap-2">
-            {notice}
-            <button onClick={() => setNotice('')} aria-label="إغلاق التنبيه"><X className="size-4" /></button>
-          </p>
-        )}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الفئة">

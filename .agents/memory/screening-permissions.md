@@ -9,8 +9,8 @@ Do not present an embedded M-CHAT-R/F questionnaire as ready to publish without 
 
 **How to apply:** Preserve the user-supplied wording, label its provenance and lack of official approval, and distinguish initial screening from the clinical Follow-Up interview. Do not imply publication licensing has been obtained. Source: https://www.mchatscreen.com/mchat-rf/translations/
 
-Keep cloud speech opt-in and do not claim universal offline audio.
+Do not claim universal offline audio or that spoken text always stays on-device.
 
-**Why:** Cloud speech sends text off-device, conflicting with the requested privacy guarantee, and unofficial public TTS endpoints do not provide reliable cross-browser playback.
+**Why:** The user explicitly requested automatic ResponsiveVoice-first playback with no consent toggle, superseding the earlier opt-in decision. Cloud speech can send text off-device and availability depends on provider authorization and browser support.
 
-**How to apply:** Use voices marked localService before consent, expose playback errors, and disclose internet and text-sharing requirements. The requested Google public TTS endpoint is best-effort, not a guaranteed service. Browser start events cannot detect physical silence or muted speakers.
+**How to apply:** Keep a brief text-sharing disclosure in existing copy, not an audio settings panel. Preserve automatic native fallback. Do not claim the user-supplied FREE_KEY placeholder guarantees service access. Browser start events cannot detect physical silence or muted speakers.
