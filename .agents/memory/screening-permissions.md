@@ -11,6 +11,6 @@ Do not present an embedded M-CHAT-R/F questionnaire as ready to publish without 
 
 Do not claim universal offline audio or that spoken text always stays on-device.
 
-**Why:** The user explicitly requested automatic ResponsiveVoice-first playback with no consent toggle, superseding the earlier opt-in decision. Cloud speech can send text off-device and availability depends on provider authorization and browser support.
+**Why:** The user explicitly requested native speech with automatic keyless audio fallback, no consent toggle, and no on-screen playback errors. This supersedes the earlier opt-in decision. Cloud speech can send text off-device and public endpoints are not guaranteed services.
 
-**How to apply:** Keep a brief text-sharing disclosure in existing copy, not an audio settings panel. Preserve automatic native fallback. Do not claim the user-supplied FREE_KEY placeholder guarantees service access. Browser start events cannot detect physical silence or muted speakers.
+**How to apply:** Keep a brief text-sharing disclosure in existing copy, not an audio settings panel. Do not reintroduce ResponsiveVoice or required API keys. Browser start events cannot detect physical silence or muted speakers.

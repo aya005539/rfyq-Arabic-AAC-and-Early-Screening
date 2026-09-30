@@ -71,7 +71,7 @@ export default function AacPage() {
   return (
     <div>
       <h1 className="font-display text-3xl sm:text-4xl text-primary">لوحة التواصل</h1>
-      <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة. قد يُرسل نص النطق إلى ResponsiveVoice عبر الإنترنت.</p>
+      <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة. عند تعذّر صوت الجهاز، قد يُرسل نص النطق إلى Google عبر الإنترنت.</p>
       {loadError && (
         <p role="alert" className="mt-4 flex gap-2 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3 text-destructive font-semibold">
           <AlertCircle className="size-5 shrink-0" aria-hidden /> {loadError}
