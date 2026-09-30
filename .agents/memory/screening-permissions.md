@@ -11,6 +11,12 @@ Do not present an embedded M-CHAT-R/F questionnaire as ready to publish without 
 
 Do not claim universal offline audio or that spoken text always stays on-device.
 
-**Why:** The user explicitly requested native speech with automatic keyless audio fallback, no consent toggle, and no on-screen playback errors. This supersedes the earlier opt-in decision. Cloud speech can send text off-device and public endpoints are not guaranteed services.
+**Why:** The user rejected both ResponsiveVoice authorization and Google's public audio URLs after browser blocking issues. They require native Arabic speech followed by an embedded client-side engine, no external TTS requests, and no on-screen playback errors. Native OS voices may themselves be network-backed.
 
-**How to apply:** Keep a brief text-sharing disclosure in existing copy, not an audio settings panel. Do not reintroduce ResponsiveVoice or required API keys. Browser start events cannot detect physical silence or muted speakers.
+**How to apply:** Keep fallback assets same-origin and available to the offline cache. Do not reintroduce cloud TTS URLs or API keys. Unlock Web Audio synchronously from user gestures, before synthesis awaits. Browser start events cannot detect physical silence or muted speakers. The embedded engine sounds synthetic; do not promise a natural voice or universal offline operation before assets are downloaded.
+
+Preserve the embedded engine's license notices and review GPL distribution obligations before distributing a modified engine or changing the product's licensing.
+
+**Why:** The Arabic-capable eSpeak NG WebAssembly fallback is GPL-3.0-or-later, not a permissively licensed browser library.
+
+**How to apply:** Retain the upstream source/build links and full license with the shipped assets.

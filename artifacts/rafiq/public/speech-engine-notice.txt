@@ -1,0 +1,6 @@
+Embedded speech fallback: eSpeak NG (espeak-ng npm package 1.0.2).
+License: GNU General Public License, version 3 or later.
+Source and build instructions: https://github.com/ianmarmour/espeak-ng.js
+Upstream source: https://github.com/espeak-ng/espeak-ng
+The unmodified JavaScript and WebAssembly engine are distributed with this app.
+Full license: ./espeak-ng-LICENSE.txt

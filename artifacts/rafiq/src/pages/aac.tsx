@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Volume2, Trash2, Plus, Delete, AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { cancelSpeech, playCardAudio } from '@/lib/speech';
+import { cancelSpeech, playCardAudio, unlockSpeechAudio } from '@/lib/speech';
 import { loadCustomCards, newId, saveCustomCards, StorageError, type AacCard, type Category } from '@/lib/storage';
 
 const CATS: Record<Category, { label: string; bg: string; ring: string }> = {
@@ -48,7 +48,13 @@ export default function AacPage() {
       setLoadError(e instanceof StorageError ? e.message : 'تعذّر تحميل البطاقات المخصصة.');
     }
   }, []);
-  useEffect(() => () => cancelSpeech(), []);
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlockSpeechAudio, { once: true });
+    return () => {
+      document.removeEventListener('pointerdown', unlockSpeechAudio);
+      cancelSpeech();
+    };
+  }, []);
 
   const all = [...DEFAULTS, ...custom];
   const shown = filter === 'all' ? all : all.filter((c) => c.category === filter);
@@ -71,7 +77,7 @@ export default function AacPage() {
   return (
     <div>
       <h1 className="font-display text-3xl sm:text-4xl text-primary">لوحة التواصل</h1>
-      <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة. عند تعذّر صوت الجهاز، قد يُرسل نص النطق إلى Google عبر الإنترنت.</p>
+      <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة. عند غياب صوت عربي على الجهاز، يُستخدم محرّك نطق مدمج.</p>
       {loadError && (
         <p role="alert" className="mt-4 flex gap-2 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3 text-destructive font-semibold">
           <AlertCircle className="size-5 shrink-0" aria-hidden /> {loadError}

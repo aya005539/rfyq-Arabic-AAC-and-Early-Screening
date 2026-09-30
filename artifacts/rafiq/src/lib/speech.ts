@@ -1,60 +1,78 @@
-// Native speech first. The keyless online endpoint is best-effort, not
-// a guaranteed service. Blocked playback must never interrupt the AAC board.
 let generation = 0;
-let audio: HTMLAudioElement | null = null;
+let context: AudioContext | null = null;
+let source: AudioBufferSourceNode | null = null;
+let worker: Worker | null = null;
 let cleanup: (() => void) | null = null;
+
+function getWorker(): Worker {
+  if (!worker) {
+    worker = new Worker(new URL('./speech-worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = async ({ data }: MessageEvent<{ id: number; buffer?: ArrayBuffer }>) => {
+      if (data.id !== generation || !data.buffer || !context) return;
+      try {
+        const decoded = await context.decodeAudioData(data.buffer);
+        if (data.id !== generation) return;
+        await context.resume();
+        if (data.id !== generation) return;
+        source = context.createBufferSource();
+        source.buffer = decoded;
+        source.connect(context.destination);
+        source.start();
+      } catch { /* Device/browser policy: never display a playback banner. */ }
+    };
+    worker.onerror = (event) => {
+      event.preventDefault();
+      worker?.terminate();
+      worker = null; // A subsequent user gesture can retry.
+    };
+  }
+  return worker;
+}
+
+// Call synchronously inside the first user gesture, before any async work.
+export function unlockSpeechAudio(): void {
+  try {
+    const AudioContextClass = window.AudioContext
+      ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    context ??= new AudioContextClass();
+    void context.resume().catch(() => {});
+    const silent = context.createBufferSource();
+    silent.buffer = context.createBuffer(1, 1, context.sampleRate);
+    silent.connect(context.destination);
+    silent.start();
+    getWorker();
+  } catch { /* Audio may be disabled by the browser. */ }
+}
 
 export function cancelSpeech(): void {
   generation++;
   cleanup?.();
   cleanup = null;
   try { window.speechSynthesis?.cancel(); } catch { /* Browser policy. */ }
-  if (audio) {
-    audio.onended = null;
-    audio.onerror = null;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-    audio = null;
-  }
+  try { source?.stop(); source?.disconnect(); } catch { /* Already stopped. */ }
+  source = null;
 }
 
 export function playCardAudio(text: string): void {
+  unlockSpeechAudio();
   cancelSpeech();
   if (!text.trim()) return;
   const request = generation;
   const active = () => request === generation;
   let fellBack = false;
-
-  function playOnline() {
+  function playEmbedded() {
     if (!active() || fellBack) return;
     fellBack = true;
     cleanup?.();
     cleanup = null;
     try { window.speechSynthesis?.cancel(); } catch { /* Browser policy. */ }
-    if (!navigator.onLine) return;
-    // Keep requests short enough for the public endpoint; preserve sentence order.
-    const chunks = text.match(/[\s\S]{1,150}(?:\s|$)|[\s\S]{1,150}/gu) ?? [];
-    let index = 0;
-    function next() {
-      if (!active() || index >= chunks.length) return;
-      try {
-        const player = new Audio(
-          'https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q='
-          + encodeURIComponent(chunks[index++]!),
-        );
-        audio = player;
-        player.onended = next;
-        player.onerror = () => { /* No on-screen error for blocked audio. */ };
-        void player.play().catch(() => { /* Autoplay/network rejection is nonfatal. */ });
-      } catch { /* Audio unavailable: keep the visual board usable. */ }
-    }
-    next();
+    try { getWorker().postMessage({ id: request, text }); } catch { /* Keep board usable. */ }
   }
 
   const synth = window.speechSynthesis;
   if (!synth || !('SpeechSynthesisUtterance' in window)) {
-    playOnline();
+    playEmbedded();
     return;
   }
   function tryNative() {
@@ -62,16 +80,18 @@ export function playCardAudio(text: string): void {
     cleanup?.();
     cleanup = null;
     try {
-      const voices = synth.getVoices().filter((v) => /^ar(?:[-_]|$)/i.test(v.lang));
+      const voices = synth.getVoices().filter((voice) => /^ar(?:[-_]|$)/i.test(voice.lang));
       const voice = voices.find((v) => v.localService && /^ar[-_]sa$/i.test(v.lang))
-        ?? voices.find((v) => v.localService) ?? voices[0];
-      if (!voice) { playOnline(); return; }
+        ?? voices.find((v) => v.localService)
+        ?? voices.find((v) => /^ar[-_]sa$/i.test(v.lang))
+        ?? voices[0];
+      if (!voice) { playEmbedded(); return; }
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ar-SA';
+      utterance.lang = voice.lang;
       utterance.voice = voice;
       utterance.rate = 0.85;
       utterance.pitch = 1;
-      const timer = window.setTimeout(playOnline, 2500);
+      const timer = window.setTimeout(playEmbedded, 2500);
       cleanup = () => {
         window.clearTimeout(timer);
         utterance.onstart = null;
@@ -79,12 +99,11 @@ export function playCardAudio(text: string): void {
         utterance.onend = null;
       };
       utterance.onstart = () => window.clearTimeout(timer);
-      utterance.onerror = playOnline;
+      utterance.onerror = playEmbedded;
       utterance.onend = () => { cleanup?.(); cleanup = null; };
       synth.speak(utterance);
-    } catch { playOnline(); }
+    } catch { playEmbedded(); }
   }
-  // Some browsers populate voices asynchronously.
   try {
     if (synth.getVoices().length) { tryNative(); return; }
     const loaded = () => { if (synth.getVoices().length) tryNative(); };
@@ -94,5 +113,5 @@ export function playCardAudio(text: string): void {
       window.clearTimeout(timer);
       synth.removeEventListener('voiceschanged', loaded);
     };
-  } catch { playOnline(); }
+  } catch { playEmbedded(); }
 }
