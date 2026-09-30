@@ -412,6 +412,9 @@ importers:
       emoji-picker-element-data:
         specifier: ^1.8.0
         version: 1.8.0
+      espeak-ng:
+        specifier: 1.0.2
+        version: 1.0.2
     devDependencies:
       '@fontsource/ibm-plex-sans-arabic':
         specifier: ^5.3.0
@@ -2750,6 +2753,9 @@ packages:
 
   escape-html@1.0.3:
     resolution: {integrity: sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==}
+
+  espeak-ng@1.0.2:
+    resolution: {integrity: sha512-Xe4YC7d/+O06zYpsqrJ3LpbETdL/IO8JrnAmWcQEMoRFmMLWU+2y2HnpEkOCnqZfb40MBDVyP4ppfusKdWbPcQ==}
 
   estree-walker@2.0.2:
     resolution: {integrity: sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w==}
@@ -6577,6 +6583,8 @@ snapshots:
   escalade@3.2.0: {}
 
   escape-html@1.0.3: {}
+
+  espeak-ng@1.0.2: {}
 
   estree-walker@2.0.2: {}
 

@@ -91,7 +91,7 @@ export default function AacPage() {
   return (
     <div>
       <h1 className="font-display text-3xl sm:text-4xl text-primary">لوحة التواصل</h1>
-      <p className="mt-1 text-muted-foreground">بطاقات كبيرة ملونة تخرج صوتاً عربياً واضحاً لمساعدة طفلك على التعبير عن احتياجاته. يستخدم النطق الأصوات العربية المتاحة في جهازك ومتصفحك.</p>
+      <p className="mt-1 text-muted-foreground">بطاقات كبيرة ملونة تنطق بالعربية لمساعدة طفلك على التعبير عن احتياجاته. نفضّل الصوت العربي المتاح في جهازك، وإن لم يتوفر نستخدم محرّك نطق عربي مضمّناً يعمل على جهازك.</p>
       {loadError && (
         <p role="alert" className="mt-4 flex gap-2 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3 text-destructive font-semibold">
           <AlertCircle className="size-5 shrink-0" aria-hidden /> {loadError}

@@ -1,0 +1,15 @@
+Embedded Arabic text-to-speech: espeak-ng npm package version 1.0.2
+License: GNU General Public License, version 3 or later (GPL-3.0-or-later).
+Full license: espeak-ng-LICENSE.txt (distributed alongside this notice).
+
+The unmodified JavaScript/WASM engine and embedded eSpeak NG voice data come
+from https://github.com/ianmarmour/espeak-ng.js (npm: espeak-ng@1.0.2).
+Upstream eSpeak NG source: https://github.com/espeak-ng/espeak-ng
+The npm package README at https://github.com/ianmarmour/espeak-ng.js#readme
+provides its Emscripten build instructions and prerequisites.
+
+The app imports the package's dist/espeak-ng.js and dist/espeak-ng.wasm without
+modifying them; Vite copies these package files into the deployed build.
+The integration source is src/lib/speech.ts and src/lib/speech.worker.ts in
+this application's source tree. Build the app with pnpm install and
+pnpm --filter @workspace/rafiq build from the workspace root.

@@ -9,8 +9,8 @@ Do not present an embedded M-CHAT-R/F questionnaire as ready to publish without 
 
 **How to apply:** Preserve the user-supplied wording, label its provenance and lack of official approval, and distinguish initial screening from the clinical Follow-Up interview. Do not imply publication licensing has been obtained. Source: https://www.mchatscreen.com/mchat-rf/translations/
 
-Do not claim universal offline audio or that spoken text always stays on-device.
+Do not claim universal offline audio or that native spoken text always stays on-device.
 
-**Why:** The user now explicitly requests browser Web Speech only, no external speech providers or API keys. Browser/OS Arabic voice availability and quality vary; some native voices use network services internally.
+**Why:** The user explicitly restored an embedded client-side eSpeak NG Arabic TTS fallback. Browser/OS Arabic voice availability and quality vary; some native voices use network services internally. The embedded fallback stays on-device after its assets have downloaded, but offline availability requires those assets to be cached first.
 
-**How to apply:** The user subsequently requested explicit Arabic voice selection and asynchronous loading to avoid non-Arabic pronunciation. Prefer Google Arabic, then Microsoft Salma/Shakir/Naayf, then other Arabic voices. Keep vocalized labels unchanged. If no Arabic voice exists, warn only in the console and request ar-SA; do not claim that setting the language installs or guarantees an Arabic voice. Do not introduce external speech providers without a new request.
+**How to apply:** Prefer Google Arabic, then Microsoft Salma/Shakir/Naayf, then other Arabic voices; if unavailable or native playback fails/times out, synthesize with bundled espeak-ng@1.0.2 WASM on-device. Do not request a non-Arabic default browser voice. Keep visible vocalized labels unchanged. Never introduce external speech APIs/providers or keys. Distribute the full GPL license and source/build notices with the embedded engine; accurately distinguish native voice network behavior from bundled fallback behavior.

@@ -1,10 +1,15 @@
 import path from 'path';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
+
+const require = createRequire(import.meta.url);
+const espeakLicense = readFileSync(path.join(path.dirname(require.resolve('espeak-ng/package.json')), 'LICENSE'));
 
 const rawPort = process.env.PORT;
 
@@ -31,6 +36,19 @@ if (!basePath) {
 export default defineConfig({
   base: basePath,
   plugins: [
+    {
+      name: 'espeak-license',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url?.split('?')[0] !== `${basePath}espeak-ng-LICENSE.txt`) return next();
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.end(espeakLicense);
+        });
+      },
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'espeak-ng-LICENSE.txt', source: espeakLicense });
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
@@ -52,7 +70,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2,wasm}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2,wasm,txt}'],
         maximumFileSizeToCacheInBytes: 24 * 1024 * 1024,
         navigateFallback: `${basePath}index.html`,
         navigateFallbackDenylist: [/^\/api/, /^\/__mockup/],
