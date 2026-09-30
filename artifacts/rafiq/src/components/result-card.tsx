@@ -21,10 +21,8 @@ export function ResultCard({ report }: { report: ScreeningReport }) {
           {formatDate(report.date)} · العمر {report.age} شهراً
         </p>
       </div>
-      <p className="mt-3 text-sm font-bold text-muted-foreground">الدرجة المُدخلة يدوياً</p>
-      <p className="font-display text-5xl text-foreground" data-testid="text-score">
-        {report.score}
-        <span className="text-xl text-muted-foreground"> / 20</span>
+      <p className="mt-3 font-display text-2xl text-foreground" data-testid="text-score">
+        نتيجة المسح المبكر: {report.score} / 20
       </p>
       <h3 className="mt-5 font-bold text-lg">ماذا تعني النتيجة؟</h3>
       <ul className="mt-2 space-y-2 list-disc ps-5 text-base">
@@ -33,8 +31,9 @@ export function ResultCard({ report }: { report: ScreeningReport }) {
         ))}
       </ul>
       <p className="mt-4 text-sm text-muted-foreground">
-        درجة أدخلها ولي الأمر يدوياً بعد إكمال نموذج M-CHAT-R الرسمي ورقياً؛ وليست اختباراً مدمجاً في التطبيق، ولا تتضمن مقابلة المتابعة (Follow-Up). الإرشادات مبنية على{' '}
-        <a href="https://www.mchatscreen.com/mchat-rf/scoring/" target="_blank" rel="noopener noreferrer" className="underline font-semibold">تعليمات التصحيح الرسمية</a>.
+        {report.manual !== false
+          ? 'سجل سابق: أُدخلت النتيجة بواسطة المستخدم. لم تُعد حسابها من الأسئلة، ولا تتضمن مقابلة المتابعة.'
+          : 'حُسبت النتيجة من الإجابات على صياغة الأسئلة التي قدّمها المستخدم، وليست نسخة إلكترونية رسمية معتمدة من الأداة، ولا تتضمن مقابلة المتابعة.'}
       </p>
       <p className="mt-4 flex gap-2 rounded-2xl bg-card/80 border border-border p-3 text-sm font-semibold" data-testid="text-disclaimer">
         <ShieldAlert className="size-5 shrink-0 text-primary" aria-hidden />

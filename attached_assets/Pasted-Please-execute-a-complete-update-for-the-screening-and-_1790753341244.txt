@@ -1,0 +1,49 @@
+Please execute a complete update for the screening and audio components of the app:
+
+1. Interactive 20-Question M-CHAT-R Questionnaire:
+   - Completely replace the manual score input with a 20-question step-by-step or list interface using "نعم" and "لا" buttons.
+   - Embed this exact array of 20 questions with their respective risk keys (1 point awarded if the selected answer matches the risk key):
+
+     [
+       { id: 1, text: "إذا أشرتِ إلى شيء ما في الغرفة، هل ينظر طفلكِ إليه؟", riskAnswer: "لا" },
+       { id: 2, text: "هل تساءلتِ يوماً ما إذا كان طفلكِ يعاني من الصمم؟", riskAnswer: "نعم" },
+       { id: 3, text: "هل يلعب طفلكِ ألعاب التخيل أو التظاهر؟ (مثل التظاهر بالشرب من كوب فارغ أو إطعام دمية)", riskAnswer: "لا" },
+       { id: 4, text: "هل يحب طفلكِ التسلق على الأشياء؟ (مثل الأثاث أو ألعاب الحديقة)", riskAnswer: "لا" },
+       { id: 5, text: "هل يقوم طفلكِ بحركات غير معتادة بأصابعه بالقرب من عينيه؟", riskAnswer: "نعم" },
+       { id: 6, text: "هل يشير طفلكِ بإصبعه ليطلب شيئاً أو ليحصل على المساعدة؟", riskAnswer: "لا" },
+       { id: 7, text: "هل يشير طفلكِ بإصبعه ليلفت انتباهكِ إلى شيء ممتع؟ (مثل الإشارة إلى طائر أو شاحنة)", riskAnswer: "لا" },
+       { id: 8, text: "هل يهتم طفلكِ بالأطفال الآخرين؟", riskAnswer: "لا" },
+       { id: 9, text: "هل يعرض عليكِ طفلكِ الأشياء بجلبها لكِ أو رفعها لكي تريها؟", riskAnswer: "لا" },
+       { id: 10, text: "هل يستجيب طفلكِ عندما تنادينه باسمه؟", riskAnswer: "لا" },
+       { id: 11, text: "عندما تبتسمين لطفلكِ، هل يبتسم لكِ بالمقابل؟", riskAnswer: "لا" },
+       { id: 12, text: "هل ينزعج طفلكِ من الضوضاء اليومية؟ (مثل المكنسة الكهربائية أو الموسيقى العالية)", riskAnswer: "نعم" },
+       { id: 13, text: "هل يمشي طفلكِ بمفرده؟", riskAnswer: "لا" },
+       { id: 14, text: "هل ينظر طفلكِ في عينيكِ عندما تتحدثين معه أو تلعبين معه أو تلبسينه؟", riskAnswer: "لا" },
+       { id: 15, text: "هل يحاول طفلكِ تقليد ما تفعلينه؟ (مثل التلويح بيده أو التصفيق)", riskAnswer: "لا" },
+       { id: 16, text: "إذا أدرتِ رأسكِ للنظر إلى شيء ما، هل يلتفت طفلكِ ليرى ما تنظرين إليه؟", riskAnswer: "لا" },
+       { id: 17, text: "هل يحاول طفلكِ جلب انتباهكِ لتشاهديه وهو يفعل شيئاً؟", riskAnswer: "لا" },
+       { id: 18, text: "هل يفهم طفلكِ ما تقولينه له؟ (مثل \"ضع الحذاء في مكانه\" بدون إشارات)", riskAnswer: "لا" },
+       { id: 19, text: "إذا حدث شيء جديد، هل ينظر طفلكِ إلى وجهكِ ليرى كيف تتفاعلين معه؟", riskAnswer: "لا" },
+       { id: 20, text: "هل يحب طفلكِ الأنشطة الحركة العنيفة أو التأرجح؟", riskAnswer: "لا" }
+     ]
+
+   - Add a dynamic progress bar (e.g. "السؤال 5 من 20").
+   - Automatically calculate the score upon finishing and display "نتيجة المسح المبكر: X / 20" (strictly remove "الدرجة المُدخلة يدويًا").
+
+2. Robust Arabic Audio Engine (Cloud Fallback):
+   - Completely remove the yellow warning box ("لا يتوفر صوت عربي على هذا الجهاز...").
+   - Implement TTS logic: check for local Arabic SpeechSynthesis voices. If unavailable or silent, immediately fallback to playing the sound using web Audio:
+     new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q=' + encodeURIComponent(text)).play()
+
+3. Reassuring Outcome Guidance & Medical Disclaimer:
+   - Low Risk (0–2 points):
+     * Badge: "مؤشر خطر منخفض"
+     * Guidance: "تظهر النتائج أن تطور طفلك النمائي وسلوكه ضمن الحدود الطبيعية المعتادة لهذا العمر. يُنصح بمتابعة الفحوصات والنمو دورياً لدى طبيب الأطفال كالمعتاد."
+   - Medium Risk (3–7 points):
+     * Badge: "مؤشر خطر متوسط"
+     * Guidance: "تظهر النتائج وجود بعض العلامات السلوكية التي تتطلب المتابعة والاهتمام. لا تعني هذه النتيجة تشخيصاً بالتوحد، ولكن يُوصى بإجراء التقييم المتابع أو استشارة أخصائي نمو وتطور للحصول على تقييم أوضح ومبكر."
+   - High Risk (8–20 points):
+     * Badge: "مؤشر خطر مرتفع"
+     * Guidance: "تظهر النتائج وجود مؤشرات نمو وسلوك تستدعي الانتباه والتقييم المتخصص. يُوصى بالتوجّه المباشر لطبيب أطفال أو أخصائي نمو وتطور لإجراء فحص سريري شامل ومبكر لتقديم الدعم المناسب لطفلكِ."
+   - Disclaimer text at bottom:
+     "إخلاء مسؤولية طبية: هذا التقييم أداة مسح مبدئية فقط، ولا يعتبر تشخيصاً طبياً نهائياً دون فحص سريري معتمد من قبل طبيب أطفال أو أخصائي نمو وتطور."

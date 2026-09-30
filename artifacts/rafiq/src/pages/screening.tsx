@@ -1,19 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
-import { RotateCcw, AlertCircle, FileText, ExternalLink, KeyRound, Calculator } from 'lucide-react';
+import { RotateCcw, AlertCircle, ExternalLink } from 'lucide-react';
 import { ResultCard } from '@/components/result-card';
+import { QUESTIONS, scoreAnswers, type Answer } from '@/lib/questions';
 import { newId, saveReport, StorageError, type ScreeningReport } from '@/lib/storage';
 
-const PDF = 'https://www.mchatscreen.com/wp-content/uploads/2015/05/M-CHAT-R_F_Arabic.pdf';
 const LICENSE = 'https://www.mchatscreen.com/license-inquiry/';
-const SCORING = 'https://www.mchatscreen.com/mchat-rf/scoring/';
-
-const ext = 'inline-flex items-center gap-1.5 font-bold text-primary underline underline-offset-4';
 
 export default function ScreeningPage() {
   const [age, setAge] = useState('');
-  const [score, setScore] = useState('');
-  const [errors, setErrors] = useState<{ age?: string; score?: string }>({});
+  const [answers, setAnswers] = useState<(Answer | null)[]>(() => QUESTIONS.map(() => null));
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState('');
   const [result, setResult] = useState<ScreeningReport | null>(null);
   const [saveError, setSaveError] = useState('');
 
@@ -29,90 +27,92 @@ export default function ScreeningPage() {
   function submit(e: FormEvent) {
     e.preventDefault();
     const a = Number(age);
-    const s = Number(score);
-    const errs: typeof errors = {};
-    if (!age.trim() || !Number.isInteger(a) || a < 16 || a > 30) errs.age = 'أدخلي عمراً صحيحاً بالأشهر بين 16 و30 شهراً.';
-    if (!score.trim() || !Number.isInteger(s) || s < 0 || s > 20) errs.score = 'أدخلي الدرجة الكلية كرقم صحيح بين 0 و20.';
-    setErrors(errs);
-    if (Object.keys(errs).length) return;
-    const r: ScreeningReport = { id: newId(), age: a, score: s, date: new Date().toISOString(), manual: true };
+    if (!age.trim() || !Number.isInteger(a) || a < 16 || a > 30) {
+      setError('أدخلي عمراً صحيحاً بالأشهر بين 16 و30 شهراً.');
+      return;
+    }
+    if (answers[step] === null) {
+      setError('أجيبي عن هذا السؤال للمتابعة.');
+      return;
+    }
+    if (step < QUESTIONS.length - 1) {
+      setError('');
+      setStep(step + 1);
+      return;
+    }
+    const missing = answers.findIndex((answer) => answer === null);
+    if (missing !== -1) {
+      setStep(missing);
+      setError('أجيبي عن جميع الأسئلة قبل عرض النتيجة.');
+      return;
+    }
+    const r: ScreeningReport = { id: newId(), age: a, answers: answers as Answer[], score: scoreAnswers(answers), date: new Date().toISOString(), manual: false };
+    setError('');
     setResult(r);
     persist(r);
   }
 
   function reset() {
     setAge('');
-    setScore('');
+    setAnswers(QUESTIONS.map(() => null));
+    setStep(0);
+    setError('');
     setResult(null);
     setSaveError('');
   }
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="font-display text-3xl sm:text-4xl text-primary">تسجيل نتيجة المسح المبكر</h1>
+      <h1 className="font-display text-3xl sm:text-4xl text-primary">المسح المبكر التفاعلي</h1>
       <p className="mt-2 text-muted-foreground">
-        رفيق لا يتضمن استبيان M-CHAT-R الرسمي. أكملي النموذج الرسمي ورقياً، ثم سجّلي هنا الدرجة التي حسبتِها يدوياً لتحصلي على الإرشادات وتحفظي التقرير.
+        أجيبي عن 20 سؤالاً بنعم أو لا لطفل بعمر 16–30 شهراً. تُحسب النتيجة تلقائياً وتُحفظ على جهازكِ مع إجاباتكِ.
       </p>
-
-      <section className="rise mt-6 rounded-[2rem] bg-[#FFF4EA] border-2 border-[#F6D5B8] p-6 space-y-4 text-[#4A2A12]">
-        <h2 className="font-display text-xl text-[#5A2E0E]">قبل أن تبدئي</h2>
-        <ol className="space-y-3">
-          <li className="flex gap-3">
-            <FileText className="size-5 shrink-0 mt-1" aria-hidden />
-            <span>
-              حمّلي النموذج العربي الرسمي واطبعيه وأجيبي عنه:{' '}
-              <a href={PDF} target="_blank" rel="noopener noreferrer" className={ext} data-testid="link-official-pdf">
-                M-CHAT-R/F بالعربية (PDF) <ExternalLink className="size-4" aria-hidden />
-                <span className="sr-only">(يفتح في نافذة جديدة)</span>
-              </a>
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <Calculator className="size-5 shrink-0 mt-1" aria-hidden />
-            <span>
-              احسبي الدرجة الكلية (0–20) وفق{' '}
-              <a href={SCORING} target="_blank" rel="noopener noreferrer" className={ext} data-testid="link-scoring">
-                تعليمات التصحيح الرسمية <ExternalLink className="size-4" aria-hidden />
-                <span className="sr-only">(يفتح في نافذة جديدة)</span>
-              </a>
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <KeyRound className="size-5 shrink-0 mt-1" aria-hidden />
-            <span>
-              الاستبيان الإلكتروني المدمج يتطلب ترخيصاً من أصحاب الأداة، ولذلك لا نعرض الأسئلة هنا.{' '}
-              <a href={LICENSE} target="_blank" rel="noopener noreferrer" className={ext} data-testid="link-license">
-                استفسار الترخيص <ExternalLink className="size-4" aria-hidden />
-                <span className="sr-only">(يفتح في نافذة جديدة)</span>
-              </a>
-            </span>
-          </li>
-        </ol>
-        <p className="text-sm">
-          M-CHAT-R/F™ © 2009 Diana Robins, Deborah Fein, Marianne Barton. رفيق غير تابع لأصحاب الأداة.
+      <section className="rise mt-6 rounded-[2rem] bg-[#FFF4EA] border-2 border-[#F6D5B8] p-6 text-[#4A2A12]">
+        <h2 className="font-display text-xl text-[#5A2E0E]">ملاحظة حول الأسئلة</h2>
+        <p className="mt-2 text-sm">
+          هذه صياغة أسئلة قدّمها المستخدم، وليست نسخة إلكترونية رسمية معتمدة من M-CHAT-R/F؛ لا يتضمن هذا التطبيق مقابلة المتابعة. يتطلب توزيع الأداة الرسمية الحصول على إذن أصحاب الحقوق.{' '}
+          <a href={LICENSE} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline underline-offset-4">
+            استفسار الترخيص <ExternalLink className="inline size-4" aria-hidden /><span className="sr-only">(يفتح في نافذة جديدة)</span>
+          </a>
         </p>
       </section>
 
       {!result && (
         <form onSubmit={submit} noValidate className="rise mt-6 rounded-[2rem] bg-card border border-border p-6 sm:p-8 space-y-5">
-          <h2 className="font-display text-xl">إدخال الدرجة يدوياً</h2>
           <div>
             <label htmlFor="age" className="block font-bold">عمر الطفل بالأشهر (16–30)</label>
-            <input id="age" type="number" inputMode="numeric" min={16} max={30} value={age} onChange={(e) => setAge(e.target.value)}
-              aria-invalid={!!errors.age} aria-describedby={errors.age ? 'age-error' : undefined} data-testid="input-age"
+            <input id="age" type="number" inputMode="numeric" min={16} max={30} value={age} onChange={(e) => { setAge(e.target.value); setError(''); }}
+              aria-invalid={!!error && (!age.trim() || !Number.isInteger(Number(age)) || Number(age) < 16 || Number(age) > 30)} data-testid="input-age"
               className="mt-2 w-full rounded-2xl border-2 border-input bg-background px-4 py-3 text-xl" />
-            {errors.age && <p id="age-error" role="alert" className="mt-2 flex gap-2 text-destructive font-semibold"><AlertCircle className="size-5 shrink-0" aria-hidden />{errors.age}</p>}
           </div>
           <div>
-            <label htmlFor="score" className="block font-bold">الدرجة الكلية المحسوبة يدوياً (0–20)</label>
-            <input id="score" type="number" inputMode="numeric" min={0} max={20} value={score} onChange={(e) => setScore(e.target.value)}
-              aria-invalid={!!errors.score} aria-describedby={errors.score ? 'score-error' : undefined} data-testid="input-score"
-              className="mt-2 w-full rounded-2xl border-2 border-input bg-background px-4 py-3 text-xl" />
-            {errors.score && <p id="score-error" role="alert" className="mt-2 flex gap-2 text-destructive font-semibold"><AlertCircle className="size-5 shrink-0" aria-hidden />{errors.score}</p>}
+            <p className="font-bold" id="question-progress">السؤال {step + 1} من {QUESTIONS.length}</p>
+            <div role="progressbar" aria-label="تقدم الاستبيان" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={QUESTIONS.length}
+              className="mt-2 h-3 overflow-hidden rounded-full bg-muted">
+              <div className="h-full bg-primary transition-all" style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }} />
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">تمت الإجابة عن {answers.filter((a) => a !== null).length} من {QUESTIONS.length}</p>
           </div>
-          <button type="submit" data-testid="button-submit-score" className="tap w-full rounded-2xl bg-primary text-primary-foreground py-3 text-lg font-bold">
-            عرض الإرشادات وحفظ التقرير
-          </button>
+          <fieldset className="space-y-4">
+            <legend className="font-display text-xl">{QUESTIONS[step].text}</legend>
+            <div className="flex gap-3 pt-3">
+              {(['نعم', 'لا'] as const).map((answer) => (
+                <label key={answer} className={`tap flex-1 cursor-pointer rounded-2xl border-2 px-5 py-3 text-center font-bold ${answers[step] === answer ? 'border-primary bg-accent' : 'border-border bg-background'}`}>
+                  <input type="radio" name={`question-${step}`} value={answer} checked={answers[step] === answer}
+                    onChange={() => { setAnswers((previous) => previous.map((value, index) => index === step ? answer : value)); setError(''); }}
+                    className="me-2 accent-primary" />
+                  {answer}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {error && <p role="alert" className="flex gap-2 text-destructive font-semibold"><AlertCircle className="size-5 shrink-0" aria-hidden />{error}</p>}
+          <div className="flex gap-3">
+            {step > 0 && <button type="button" onClick={() => { setStep(step - 1); setError(''); }} className="rounded-2xl border-2 border-border px-5 py-3 font-bold">السابق</button>}
+            <button type="submit" data-testid="button-next-question" className="tap flex-1 rounded-2xl bg-primary text-primary-foreground py-3 text-lg font-bold">
+              {step === QUESTIONS.length - 1 ? 'عرض النتيجة وحفظ التقرير' : 'التالي'}
+            </button>
+          </div>
         </form>
       )}
 
@@ -132,7 +132,7 @@ export default function ScreeningPage() {
           <div className="flex flex-wrap gap-3">
             <Link href="/reports" data-testid="link-reports" className="rounded-2xl bg-primary text-primary-foreground px-5 py-3 font-bold">عرض التقارير والطباعة</Link>
             <button onClick={reset} data-testid="button-restart" className="inline-flex items-center gap-2 rounded-2xl border-2 border-border px-5 py-3 font-bold">
-              <RotateCcw className="size-4" aria-hidden /> تسجيل نتيجة أخرى
+              <RotateCcw className="size-4" aria-hidden /> بدء استبيان آخر
             </button>
           </div>
         </section>

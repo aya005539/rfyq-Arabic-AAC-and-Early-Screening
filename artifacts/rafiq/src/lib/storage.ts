@@ -1,3 +1,5 @@
+import type { Answer } from './questions';
+
 export type RiskLevel = 'low' | 'medium' | 'high';
 
 export interface ScreeningReport {
@@ -5,7 +7,7 @@ export interface ScreeningReport {
   age: number;
   date: string;
   score: number;
-  answers?: boolean[];
+  answers?: boolean[] | Answer[];
   manual?: boolean;
 }
 
@@ -72,32 +74,24 @@ export function saveCustomCards(cards: AacCard[]) {
 
 export const riskFor = (score: number): RiskLevel => (score <= 2 ? 'low' : score <= 7 ? 'medium' : 'high');
 
-export const DISCLAIMER = 'هذا التقييم أداة مسح مبدئية ولا يعتبر تشخيصاً طبياً نهائياً دون فحص سريري معتمد.';
+export const DISCLAIMER = 'إخلاء مسؤولية طبية: هذا التقييم أداة مسح مبدئية فقط، ولا يعتبر تشخيصاً طبياً نهائياً دون فحص سريري معتمد من قبل طبيب أطفال أو أخصائي نمو وتطور.';
 
 export const RISK_META: Record<RiskLevel, { label: string; badge: string; panel: string }> = {
-  low: { label: 'خطورة منخفضة', badge: 'bg-[#DCFCE7] text-[#14532D] border-[#86EFAC]', panel: 'bg-[#F0FDF4] border-[#BBF7D0]' },
-  medium: { label: 'خطورة متوسطة', badge: 'bg-[#FEF3C7] text-[#78350F] border-[#FCD34D]', panel: 'bg-[#FFFBEB] border-[#FDE68A]' },
-  high: { label: 'خطورة مرتفعة', badge: 'bg-[#FFE4E6] text-[#881337] border-[#FDA4AF]', panel: 'bg-[#FFF1F2] border-[#FECDD3]' },
+  low: { label: 'مؤشر خطر منخفض', badge: 'bg-[#DCFCE7] text-[#14532D] border-[#86EFAC]', panel: 'bg-[#F0FDF4] border-[#BBF7D0]' },
+  medium: { label: 'مؤشر خطر متوسط', badge: 'bg-[#FEF3C7] text-[#78350F] border-[#FCD34D]', panel: 'bg-[#FFFBEB] border-[#FDE68A]' },
+  high: { label: 'مؤشر خطر مرتفع', badge: 'bg-[#FFE4E6] text-[#881337] border-[#FDA4AF]', panel: 'bg-[#FFF1F2] border-[#FECDD3]' },
 };
 
 export function guidanceFor(level: RiskLevel, age: number): string[] {
   if (level === 'low')
     return [
-      'النتيجة تشير إلى خطورة منخفضة وفق أداة المسح، لكن الخطورة المنخفضة لا تستبعد وجود التوحد.',
-      ...(age < 24 ? ['لأن عمر طفلكِ أقل من 24 شهراً، يُنصح بإعادة المسح بعد عيد ميلاده الثاني.'] : []),
+      'تشير الإجابات إلى مؤشر خطر منخفض في هذا المسح. تابعي فحوصات النمو الدورية لدى طبيب الأطفال كالمعتاد؛ لا تستبعد النتيجة المنخفضة وجود التوحد.',
+      ...(age < 24 ? ['لأن عمر طفلكِ أقل من 24 شهراً، يُنصح بإعادة المسح عند بلوغه 24 شهراً.'] : []),
       'إذا كان لديكِ أي قلق بشأن تواصل طفلكِ أو سلوكه، استشيري طبيب الأطفال أو أخصائي النمو دون انتظار.',
     ];
   if (level === 'medium')
-    return [
-      'النتيجة تشير إلى خطورة متوسطة.',
-      'يُوصى بإجراء مقابلة المتابعة (M-CHAT-R/F) مع أخصائي مؤهل لتوضيح الإجابات التي أشارت إلى خطورة.',
-      'إذا بقيت النتيجة مرتفعة بعد المتابعة، يُحال الطفل إلى تقييم تشخيصي وتدخل مبكر.',
-    ];
-  return [
-    'النتيجة تشير إلى خطورة مرتفعة.',
-    'يُنصح بالتوجه فوراً إلى أخصائي لإجراء تقييم نمائي وتشخيصي شامل.',
-    'يُوصى بالبدء في التقييم لخدمات التدخل المبكر دون انتظار نتيجة التشخيص؛ فالتدخل المبكر يصنع فرقاً حقيقياً.',
-  ];
+    return ['تظهر النتائج وجود بعض العلامات السلوكية التي تتطلب المتابعة والاهتمام. لا تعني هذه النتيجة تشخيصاً بالتوحد، ولكن يُوصى بإجراء التقييم المتابع أو استشارة أخصائي نمو وتطور للحصول على تقييم أوضح ومبكر.'];
+  return ['تظهر النتائج وجود مؤشرات نمو وسلوك تستدعي الانتباه والتقييم المتخصص. يُوصى بالتوجّه المباشر لطبيب أطفال أو أخصائي نمو وتطور لإجراء فحص سريري شامل ومبكر لتقديم الدعم المناسب لطفلكِ.'];
 }
 
 export const formatDate = (iso: string) =>

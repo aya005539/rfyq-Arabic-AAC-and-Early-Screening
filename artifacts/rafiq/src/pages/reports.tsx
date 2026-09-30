@@ -55,8 +55,8 @@ export default function ReportsPage() {
         <div className="no-print mt-8 rounded-[2rem] bg-[#FFF4EA] border-2 border-dashed border-[#F6D5B8] p-10 text-center">
           <FolderHeart className="mx-auto size-12 text-[#B7652A]" aria-hidden />
           <h2 className="mt-3 font-display text-2xl text-[#5A2E0E]">لا توجد تقارير بعد</h2>
-          <p className="mt-1 text-[#6B4026]">عند تسجيل درجة النموذج الرسمي، ستُحفظ هنا تلقائياً.</p>
-          <Link href="/screening" data-testid="link-start-screening" className="mt-5 inline-block rounded-2xl bg-primary text-primary-foreground px-5 py-3 font-bold">سجّلي نتيجة</Link>
+          <p className="mt-1 text-[#6B4026]">عند إكمال أسئلة المسح التفاعلي، ستُحفظ النتيجة هنا تلقائياً.</p>
+          <Link href="/screening" data-testid="link-start-screening" className="mt-5 inline-block rounded-2xl bg-primary text-primary-foreground px-5 py-3 font-bold">ابدئي المسح</Link>
         </div>
       ) : (
         <div className="mt-6 grid gap-6 md:grid-cols-[18rem_1fr]">
@@ -80,8 +80,8 @@ export default function ReportsPage() {
           {current && (
             <section>
               <div className="print-only mb-6">
-                <h1 className="text-2xl font-bold">رفيق — درجة M-CHAT-R مُدخلة يدوياً</h1>
-                <p>تقرير أعدّه ولي الأمر ذاتياً، غير موقّع من مختص.</p>
+                <h1 className="text-2xl font-bold">رفيق — تقرير المسح المبكر</h1>
+                <p>تقرير أعدّه ولي الأمر ذاتياً، غير موقّع من مختص. {current.manual !== false ? 'سجل سابق: أُدخلت النتيجة بواسطة المستخدم.' : 'النتيجة محسوبة من إجابات الاستبيان التفاعلي بصياغة قدّمها المستخدم، وليست النسخة الإلكترونية الرسمية المعتمدة.'}</p>
               </div>
               <ResultCard report={current} />
               <div className="no-print mt-4 flex flex-wrap gap-3">

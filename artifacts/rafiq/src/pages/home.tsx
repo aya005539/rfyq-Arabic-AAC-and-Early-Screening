@@ -7,7 +7,7 @@ export default function HomePage() {
       <section className="rise text-center pt-6 sm:pt-12">
         <p className="inline-flex items-center gap-2 rounded-full bg-accent text-accent-foreground px-4 py-1.5 text-sm font-semibold" data-testid="badge-privacy">
           <Lock className="size-4" aria-hidden />
-          خاص تماماً: كل بياناتكِ تبقى على جهازكِ فقط
+          بيانات المسح والبطاقات تُحفظ على جهازكِ فقط
         </p>
         <h1 className="mt-6 font-display text-4xl sm:text-6xl leading-tight text-primary">رفيق – تواصل أسهل، يوم أهدأ</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg sm:text-xl text-muted-foreground">
@@ -24,10 +24,10 @@ export default function HomePage() {
           <span className="grid size-14 place-items-center rounded-2xl bg-[#F6D5B8] text-[#7A3E12]">
             <ClipboardCheck className="size-7" aria-hidden />
           </span>
-          <h2 className="mt-5 font-display text-2xl sm:text-3xl text-[#5A2E0E]">تسجيل نتيجة المسح المبكر</h2>
-          <p className="mt-2 text-[#6B4026]">أكملي نموذج M-CHAT-R الرسمي ورقياً (16–30 شهراً)، ثم سجّلي الدرجة هنا لتحصلي على الإرشادات وتحفظي التقرير.</p>
+           <h2 className="mt-5 font-display text-2xl sm:text-3xl text-[#5A2E0E]">المسح المبكر التفاعلي</h2>
+           <p className="mt-2 text-[#6B4026]">أجيبي عن 20 سؤالاً (16–30 شهراً) لحساب مؤشر المسح وحفظ التقرير. صياغة مقدّمة من المستخدم، وليست أداة رسمية معتمدة.</p>
           <span className="mt-6 inline-flex items-center gap-2 font-bold text-[#7A3E12]">
-            سجّلي النتيجة <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" aria-hidden />
+             ابدئي الأسئلة <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" aria-hidden />
           </span>
         </Link>
         <Link
@@ -40,7 +40,7 @@ export default function HomePage() {
             <MessageCircleHeart className="size-7" aria-hidden />
           </span>
           <h2 className="mt-5 font-display text-2xl sm:text-3xl text-[#0F3F38]">لوحة التواصل</h2>
-          <p className="mt-2 text-[#24564E]">بطاقات كبيرة ملوّنة ينطقها الجهاز بالعربية، ليقول طفلكِ ما يحتاجه.</p>
+           <p className="mt-2 text-[#24564E]">بطاقات كبيرة ملوّنة بصوت عربي محلي، مع خيار صوت سحابي بموافقتكِ.</p>
           <span className="mt-6 inline-flex items-center gap-2 font-bold text-[#134E45]">
             افتحي اللوحة <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" aria-hidden />
           </span>
@@ -49,7 +49,7 @@ export default function HomePage() {
 
       <section className="rounded-[2rem] bg-card border border-border p-6 sm:p-8 grid gap-6 sm:grid-cols-3 text-center">
         {[
-          ['بلا حسابات', 'لا تسجيل ولا خوادم. افتحي وابدئي.'],
+           ['بلا حسابات', 'البيانات تُحفظ محلياً؛ الصوت السحابي الاختياري يرسل النص إلى Google عند تفعيله.'],
           ['هادئ للحواس', 'ألوان ناعمة وحركة خفيفة يمكن إيقافها من إعدادات جهازكِ.'],
           ['تقارير للطبيب', 'اطبعي نتيجة المسح وخذيها معكِ إلى الموعد.'],
         ].map(([t, d]) => (

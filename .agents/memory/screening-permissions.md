@@ -5,12 +5,12 @@ description: Licensing and privacy constraints for Rafiq's screening and AAC fea
 
 Do not present an embedded M-CHAT-R/F questionnaire as ready to publish without confirming the required electronic distribution license.
 
-**Why:** The official translations and scoring pages explicitly require a license for website/software distribution. The initial build uses a link to the official Arabic PDF and a clearly labeled manually entered score instead. This is a limitation, not completion of the requested interactive questionnaire.
+**Why:** The official translations and scoring pages explicitly require a license for website/software distribution. User-supplied question text may be implemented at the user's request, but does not establish approval or validation of an official electronic instrument.
 
-**How to apply:** If embedding is requested later, confirm permission first, preserve authorized wording and attribution, and distinguish initial screening from the clinical Follow-Up interview. Source: https://www.mchatscreen.com/mchat-rf/translations/
+**How to apply:** Preserve the user-supplied wording, label its provenance and lack of official approval, and distinguish initial screening from the clinical Follow-Up interview. Do not imply publication licensing has been obtained. Source: https://www.mchatscreen.com/mchat-rf/translations/
 
 Keep cloud speech opt-in and do not claim universal offline audio.
 
 **Why:** Cloud speech sends text off-device, conflicting with the requested privacy guarantee, and unofficial public TTS endpoints do not provide reliable cross-browser playback.
 
-**How to apply:** Prefer local Arabic voices, expose unsupported/error states, and disclose internet and text-sharing requirements before implementing a supported cloud provider.
+**How to apply:** Use voices marked localService before consent, expose playback errors, and disclose internet and text-sharing requirements. The requested Google public TTS endpoint is best-effort, not a guaranteed service. Browser start events cannot detect physical silence or muted speakers.

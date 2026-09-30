@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Volume2, Trash2, Plus, Delete, AlertCircle, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { speak, useSpeechStatus } from '@/lib/speech';
+import { CLOUD_DISCLOSURE, cancelSpeech, cloudConsent, setCloudConsent, speak } from '@/lib/speech';
 import { loadCustomCards, newId, saveCustomCards, StorageError, type AacCard, type Category } from '@/lib/storage';
 
 const CATS: Record<Category, { label: string; bg: string; ring: string }> = {
@@ -35,7 +35,9 @@ const DEFAULTS: AacCard[] = [
 ];
 
 export default function AacPage() {
-  const status = useSpeechStatus();
+  const [cloudEnabled, setCloudEnabled] = useState(() => {
+    try { return cloudConsent(); } catch { return false; }
+  });
   const [custom, setCustom] = useState<AacCard[]>([]);
   const [loadError, setLoadError] = useState('');
   const [filter, setFilter] = useState<Category | 'all'>('all');
@@ -50,12 +52,23 @@ export default function AacPage() {
       setLoadError(e instanceof StorageError ? e.message : 'تعذّر تحميل البطاقات المخصصة.');
     }
   }, []);
+  useEffect(() => () => cancelSpeech(), []);
 
   const all = [...DEFAULTS, ...custom];
   const shown = filter === 'all' ? all : all.filter((c) => c.category === filter);
 
   function say(text: string) {
-    if (!speak(text)) setNotice('النطق غير متاح: لا يوجد صوت عربي مثبت على هذا الجهاز.');
+    speak(text, cloudEnabled, setNotice);
+  }
+
+  function toggleCloud(enabled: boolean) {
+    try {
+      setCloudConsent(enabled);
+      setCloudEnabled(enabled);
+      setNotice('');
+    } catch {
+      setNotice('تعذّر حفظ اختيار الصوت السحابي على هذا الجهاز. اسمحي بالتخزين المحلي ثم أعيدي المحاولة.');
+    }
   }
 
   function tap(card: AacCard) {
@@ -78,14 +91,13 @@ export default function AacPage() {
       <h1 className="font-display text-3xl sm:text-4xl text-primary">لوحة التواصل</h1>
       <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة.</p>
 
-      {(status === 'no-arabic' || status === 'unsupported') && (
-        <p role="status" className="mt-4 flex gap-2 rounded-2xl bg-[#FEF3C7] border border-[#FCD34D] p-3 text-[#78350F] font-semibold" data-testid="status-speech">
-          <AlertCircle className="size-5 shrink-0" aria-hidden />
-          {status === 'unsupported'
-            ? 'هذا المتصفح لا يدعم النطق الصوتي. ما زال بإمكانكِ استخدام البطاقات وبناء الجمل بصرياً.'
-            : 'لا يتوفر صوت عربي على هذا الجهاز، لذا لن تُنطق البطاقات. يمكنكِ تثبيت صوت عربي من إعدادات النظام (اللغة والكلام)، والبطاقات تعمل بصرياً في الأثناء.'}
-        </p>
-      )}
+      <div className="mt-4 rounded-2xl border border-border bg-card p-4">
+        <label className="flex items-center gap-3 font-bold">
+          <input type="checkbox" checked={cloudEnabled} onChange={(e) => toggleCloud(e.target.checked)} className="size-5 accent-primary" data-testid="toggle-cloud-speech" />
+          السماح بالصوت السحابي عند تعذّر النطق العربي المحلي
+        </label>
+        <p className="mt-2 text-sm text-muted-foreground">{CLOUD_DISCLOSURE}</p>
+      </div>
       {loadError && (
         <p role="alert" className="mt-4 flex gap-2 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3 text-destructive font-semibold">
           <AlertCircle className="size-5 shrink-0" aria-hidden /> {loadError}
