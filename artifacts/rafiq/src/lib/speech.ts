@@ -15,9 +15,11 @@ function preferredArabicVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVo
     .sort((a, b) => {
       const rank = (voice: SpeechSynthesisVoice) =>
         (/\b(?:Google|Microsoft)\b/i.test(voice.name) ? 100 : 0)
+        + (/\b(?:Neural|Natural)\b/i.test(voice.name) ? 40 : 0)
+        + (/\bMicrosoft\b.*\b(?:Salma|Shakir)\b/i.test(voice.name) ? 30 : 0)
         + (/^ar[-_]sa$/i.test(voice.lang) ? 20 : 0)
         + (voice.localService ? 5 : 0)
-        + (/\b(?:Neural|Natural|Online)\b/i.test(voice.name) ? 2 : 0);
+        + (/\bOnline\b/i.test(voice.name) ? 2 : 0);
       return rank(b) - rank(a);
     })[0];
 }
@@ -105,7 +107,7 @@ export function playCardAudio(text: string): void {
       utterance.lang = voice.lang;
       utterance.voice = voice;
       utterance.rate = 0.85;
-      utterance.pitch = 1;
+      utterance.pitch = 1.1;
       const timer = window.setTimeout(playEmbedded, 2500);
       cleanup = () => {
         window.clearTimeout(timer);
