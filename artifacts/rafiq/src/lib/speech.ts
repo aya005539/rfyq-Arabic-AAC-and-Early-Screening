@@ -4,6 +4,19 @@ let source: AudioBufferSourceNode | null = null;
 let worker: Worker | null = null;
 let cleanup: (() => void) | null = null;
 
+function preferredArabicVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  return voices
+    .filter((voice) => /^ar(?:[-_]|$)/i.test(voice.lang))
+    .sort((a, b) => {
+      const rank = (voice: SpeechSynthesisVoice) =>
+        (/\b(?:Google|Microsoft)\b/i.test(voice.name) ? 100 : 0)
+        + (/^ar[-_]sa$/i.test(voice.lang) ? 20 : 0)
+        + (voice.localService ? 5 : 0)
+        + (/\b(?:Neural|Natural|Online)\b/i.test(voice.name) ? 2 : 0);
+      return rank(b) - rank(a);
+    })[0];
+}
+
 function getWorker(): Worker {
   if (!worker) {
     worker = new Worker(new URL('./speech-worker.ts', import.meta.url), { type: 'module' });
@@ -80,11 +93,7 @@ export function playCardAudio(text: string): void {
     cleanup?.();
     cleanup = null;
     try {
-      const voices = synth.getVoices().filter((voice) => /^ar(?:[-_]|$)/i.test(voice.lang));
-      const voice = voices.find((v) => v.localService && /^ar[-_]sa$/i.test(v.lang))
-        ?? voices.find((v) => v.localService)
-        ?? voices.find((v) => /^ar[-_]sa$/i.test(v.lang))
-        ?? voices[0];
+      const voice = preferredArabicVoice(synth.getVoices());
       if (!voice) { playEmbedded(); return; }
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = voice.lang;

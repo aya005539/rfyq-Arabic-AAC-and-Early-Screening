@@ -9,7 +9,7 @@ export default function HomePage() {
           <Lock className="size-4" aria-hidden />
           بيانات المسح والبطاقات تُحفظ على جهازكِ فقط
         </p>
-        <h1 className="mt-6 font-display text-4xl sm:text-6xl leading-tight text-primary">رفيق – تواصل أسهل، يوم أهدأ</h1>
+        <h1 className="mt-6 text-4xl sm:text-6xl leading-tight text-primary"><span className="font-brand">رفيق</span> – تواصل أسهل، يوم أهدأ</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg sm:text-xl text-muted-foreground">
           مساحتكِ الآمنة لتقييم التطور النمائي ومساعدة طفلكِ على التعبير عن احتياجاته بسهولة
         </p>
@@ -25,7 +25,7 @@ export default function HomePage() {
             <ClipboardCheck className="size-7" aria-hidden />
           </span>
            <h2 className="mt-5 font-display text-2xl sm:text-3xl text-[#5A2E0E]">المسح المبكر التفاعلي</h2>
-           <p className="mt-2 text-[#6B4026]">أجيبي عن 20 سؤالاً (16–30 شهراً) لحساب مؤشر المسح وحفظ التقرير. صياغة مقدّمة من المستخدم، وليست أداة رسمية معتمدة.</p>
+           <p className="mt-2 text-[#6B4026]">أجيبي عن 20 سؤالاً (16-30 شهراً) لحساب مؤشر المسح وحفظ التقرير. أداة استرشادية أولية وليست تشخيصاً طبياً معتمداً.</p>
           <span className="mt-6 inline-flex items-center gap-2 font-bold text-[#7A3E12]">
              ابدئي الأسئلة <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" aria-hidden />
           </span>
@@ -40,7 +40,7 @@ export default function HomePage() {
             <MessageCircleHeart className="size-7" aria-hidden />
           </span>
           <h2 className="mt-5 font-display text-2xl sm:text-3xl text-[#0F3F38]">لوحة التواصل</h2>
-           <p className="mt-2 text-[#24564E]">بطاقات كبيرة ملوّنة بصوت عربي محلي، مع خيار صوت سحابي بموافقتكِ.</p>
+           <p className="mt-2 text-[#24564E]">بطاقات كبيرة ملونة تخرج صوتاً عربياً واضحاً لمساعدة طفلك على التعبير عن احتياجاته.</p>
           <span className="mt-6 inline-flex items-center gap-2 font-bold text-[#134E45]">
             افتحي اللوحة <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" aria-hidden />
           </span>
@@ -49,8 +49,8 @@ export default function HomePage() {
 
       <section className="rounded-[2rem] bg-card border border-border p-6 sm:p-8 grid gap-6 sm:grid-cols-3 text-center">
         {[
-           ['بلا حسابات', 'التقارير والبطاقات تُحفظ محلياً؛ النطق بصوت الجهاز أو محرّك عربي مدمج دون خدمة صوت خارجية للتطبيق.'],
-          ['هادئ للحواس', 'ألوان ناعمة وحركة خفيفة يمكن إيقافها من إعدادات جهازكِ.'],
+           ['بلا حسابات', 'تُحفظ التقارير والبطاقات على جهازكِ فقط. يعمل التطبيق بعد تحميل ملفاته وتخزينها مؤقتاً دون اتصال، ويستخدم النطق صوت الجهاز أو محرّكاً مدمجاً؛ قد تحتاج بعض أصوات الجهاز إلى الإنترنت.'],
+          ['هادئ للحواس', 'تصميم مهدئ للحواس: ألوان ناعمة وواجهة خالية من المؤثرات المشتتة لتوفير تجربة مريحة وآمنة للطفل.'],
           ['تقارير للطبيب', 'اطبعي نتيجة المسح وخذيها معكِ إلى الموعد.'],
         ].map(([t, d]) => (
           <div key={t}>

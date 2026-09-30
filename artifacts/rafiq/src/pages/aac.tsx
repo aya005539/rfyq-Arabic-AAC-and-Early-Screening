@@ -2,40 +2,59 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Volume2, Trash2, Plus, Delete, AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cancelSpeech, playCardAudio, unlockSpeechAudio } from '@/lib/speech';
-import { loadCustomCards, newId, saveCustomCards, StorageError, type AacCard, type Category } from '@/lib/storage';
+import { loadCustomCards, loadCustomCategories, newId, saveCustomCards, saveCustomCategory, StorageError, type AacCard, type Category, type CustomCategory } from '@/lib/storage';
 
-const CATS: Record<Category, { label: string; bg: string; ring: string }> = {
+type CategoryStyle = { label: string; bg: string; ring: string };
+const CATS: Record<'needs' | 'emotions' | 'activities' | 'social', CategoryStyle> = {
   needs: { label: 'احتياجات', bg: '#E0F2FE', ring: '#7DD3FC' },
   emotions: { label: 'مشاعر', bg: '#FCE7F3', ring: '#F9A8D4' },
   activities: { label: 'أنشطة', bg: '#DCFCE7', ring: '#86EFAC' },
   social: { label: 'اجتماعي', bg: '#F3E8FF', ring: '#D8B4FE' },
 };
+const CUSTOM_COLORS = [
+  { bg: '#FEF3C7', ring: '#FCD34D' },
+  { bg: '#CCFBF1', ring: '#5EEAD4' },
+  { bg: '#E0E7FF', ring: '#A5B4FC' },
+  { bg: '#FFEDD5', ring: '#FDBA74' },
+];
+
+const EMOJIS = [
+  { emoji: '🍎', name: 'تفاحة' }, { emoji: '🍽️', name: 'طعام' }, { emoji: '🥛', name: 'حليب' },
+  { emoji: '🧃', name: 'عصير' }, { emoji: '💧', name: 'ماء' }, { emoji: '🚽', name: 'حمام' },
+  { emoji: '😴', name: 'نوم' }, { emoji: '😊', name: 'سعيد' }, { emoji: '😢', name: 'حزين' },
+  { emoji: '😠', name: 'غاضب' }, { emoji: '🥱', name: 'متعب' }, { emoji: '🧸', name: 'لعب' },
+  { emoji: '📺', name: 'تلفاز' }, { emoji: '🌳', name: 'خارج المنزل' }, { emoji: '🎨', name: 'رسم' },
+  { emoji: '🙋', name: 'أريد' }, { emoji: '👍', name: 'نعم' }, { emoji: '✋', name: 'لا' },
+  { emoji: '🤝', name: 'مساعدة' }, { emoji: '🤗', name: 'حضن' }, { emoji: '❤️', name: 'حب' },
+  { emoji: '👋', name: 'مرحباً' }, { emoji: '🚗', name: 'سيارة' }, { emoji: '🏠', name: 'بيت' },
+];
 
 const DEFAULTS: AacCard[] = [
-  { id: 'd-milk', label: 'حليب', emoji: '🥛', category: 'needs' },
-  { id: 'd-juice', label: 'عصير', emoji: '🧃', category: 'needs' },
-  { id: 'd-bath', label: 'الحمّام', emoji: '🚽', category: 'needs' },
-  { id: 'd-sleep', label: 'نوم', emoji: '😴', category: 'needs' },
-  { id: 'd-food', label: 'طعام', emoji: '🍽️', category: 'needs' },
-  { id: 'd-water', label: 'ماء', emoji: '💧', category: 'needs' },
-  { id: 'd-happy', label: 'سعيد', emoji: '😊', category: 'emotions' },
-  { id: 'd-angry', label: 'غاضب', emoji: '😠', category: 'emotions' },
-  { id: 'd-sad', label: 'حزين', emoji: '😢', category: 'emotions' },
-  { id: 'd-tired', label: 'متعب', emoji: '🥱', category: 'emotions' },
-  { id: 'd-play', label: 'ألعب', emoji: '🧸', category: 'activities' },
-  { id: 'd-tv', label: 'تلفاز', emoji: '📺', category: 'activities' },
-  { id: 'd-out', label: 'نخرج', emoji: '🌳', category: 'activities' },
-  { id: 'd-draw', label: 'أرسم', emoji: '🎨', category: 'activities' },
-  { id: 'd-more', label: 'المزيد', emoji: '➕', category: 'social' },
-  { id: 'd-want', label: 'أريد', emoji: '🙋', category: 'social' },
-  { id: 'd-yes', label: 'نعم', emoji: '👍', category: 'social' },
-  { id: 'd-no', label: 'لا', emoji: '✋', category: 'social' },
-  { id: 'd-help', label: 'ساعدني', emoji: '🤝', category: 'social' },
-  { id: 'd-hug', label: 'حضن', emoji: '🤗', category: 'social' },
+  { id: 'd-milk', label: 'حَلِيبٌ', emoji: '🥛', category: 'needs' },
+  { id: 'd-juice', label: 'عَصِيرٌ', emoji: '🧃', category: 'needs' },
+  { id: 'd-bath', label: 'الْحَمَّامُ', emoji: '🚽', category: 'needs' },
+  { id: 'd-sleep', label: 'نَوْمٌ', emoji: '😴', category: 'needs' },
+  { id: 'd-food', label: 'طَعَامٌ', emoji: '🍽️', category: 'needs' },
+  { id: 'd-water', label: 'مَاءٌ', emoji: '💧', category: 'needs' },
+  { id: 'd-happy', label: 'سَعِيدٌ', emoji: '😊', category: 'emotions' },
+  { id: 'd-angry', label: 'غَاضِبٌ', emoji: '😠', category: 'emotions' },
+  { id: 'd-sad', label: 'حَزِينٌ', emoji: '😢', category: 'emotions' },
+  { id: 'd-tired', label: 'مُتْعَبٌ', emoji: '🥱', category: 'emotions' },
+  { id: 'd-play', label: 'أَلْعَبُ', emoji: '🧸', category: 'activities' },
+  { id: 'd-tv', label: 'تِلْفَازٌ', emoji: '📺', category: 'activities' },
+  { id: 'd-out', label: 'نَخْرُجُ', emoji: '🌳', category: 'activities' },
+  { id: 'd-draw', label: 'أَرْسُمُ', emoji: '🎨', category: 'activities' },
+  { id: 'd-more', label: 'الْمَزِيدُ', emoji: '➕', category: 'social' },
+  { id: 'd-want', label: 'أُرِيدُ', emoji: '🙋', category: 'social' },
+  { id: 'd-yes', label: 'نَعَمْ', emoji: '👍', category: 'social' },
+  { id: 'd-no', label: 'لَا', emoji: '✋', category: 'social' },
+  { id: 'd-help', label: 'سَاعِدْنِي', emoji: '🤝', category: 'social' },
+  { id: 'd-hug', label: 'حُضْنٌ', emoji: '🤗', category: 'social' },
 ];
 
 export default function AacPage() {
   const [custom, setCustom] = useState<AacCard[]>([]);
+  const [customCategories, setCustomCategories] = useState<CustomCategory[]>([]);
   const [loadError, setLoadError] = useState('');
   const [filter, setFilter] = useState<Category | 'all'>('all');
   const [strip, setStrip] = useState<AacCard[]>([]);
@@ -43,6 +62,7 @@ export default function AacPage() {
 
   useEffect(() => {
     try {
+      setCustomCategories(loadCustomCategories());
       setCustom(loadCustomCards());
     } catch (e) {
       setLoadError(e instanceof StorageError ? e.message : 'تعذّر تحميل البطاقات المخصصة.');
@@ -56,6 +76,10 @@ export default function AacPage() {
     };
   }, []);
 
+  const categories: Record<string, CategoryStyle> = { ...CATS };
+  customCategories.forEach((cat, i) => {
+    categories[cat.id] = { label: cat.label, ...CUSTOM_COLORS[i % CUSTOM_COLORS.length] };
+  });
   const all = [...DEFAULTS, ...custom];
   const shown = filter === 'all' ? all : all.filter((c) => c.category === filter);
 
@@ -77,7 +101,7 @@ export default function AacPage() {
   return (
     <div>
       <h1 className="font-display text-3xl sm:text-4xl text-primary">لوحة التواصل</h1>
-      <p className="mt-1 text-muted-foreground">اضغطي على البطاقة لسماعها وإضافتها إلى الجملة. عند غياب صوت عربي على الجهاز، يُستخدم محرّك نطق مدمج.</p>
+      <p className="mt-1 text-muted-foreground">بطاقات كبيرة ملونة تخرج صوتاً عربياً واضحاً لمساعدة طفلك على التعبير عن احتياجاته.</p>
       {loadError && (
         <p role="alert" className="mt-4 flex gap-2 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3 text-destructive font-semibold">
           <AlertCircle className="size-5 shrink-0" aria-hidden /> {loadError}
@@ -91,7 +115,7 @@ export default function AacPage() {
               <span className="text-muted-foreground px-2">جملتكِ ستظهر هنا…</span>
             ) : (
               strip.map((c, i) => (
-                <span key={i} className="shrink-0 flex flex-col items-center rounded-2xl px-3 py-1" style={{ background: CATS[c.category].bg }}>
+                 <span key={i} className="shrink-0 flex flex-col items-center rounded-2xl px-3 py-1" style={{ background: categories[c.category]?.bg ?? CATS.needs.bg }}>
                   <span className="text-3xl" aria-hidden>{c.emoji}</span>
                   <span className="text-sm font-bold">{c.label}</span>
                 </span>
@@ -111,7 +135,7 @@ export default function AacPage() {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الفئة">
-        {(['all', ...Object.keys(CATS)] as (Category | 'all')[]).map((k) => (
+        {(['all', ...Object.keys(CATS), ...customCategories.map((cat) => cat.id)] as (Category | 'all')[]).map((k) => (
           <button
             key={k}
             onClick={() => setFilter(k)}
@@ -121,13 +145,13 @@ export default function AacPage() {
             style={
               k === 'all'
                 ? { background: filter === k ? 'hsl(var(--primary))' : 'transparent', color: filter === k ? 'hsl(var(--primary-foreground))' : undefined, borderColor: 'hsl(var(--primary))' }
-                : { background: CATS[k].bg, borderColor: filter === k ? '#1f3a44' : CATS[k].ring }
+                 : { background: categories[k].bg, borderColor: filter === k ? '#1f3a44' : categories[k].ring }
             }
           >
-            {k === 'all' ? 'الكل' : CATS[k].label}
+             {k === 'all' ? 'الكل' : categories[k].label}
           </button>
         ))}
-        <button onClick={() => setOpen(true)} data-testid="button-add-card" className="ms-auto inline-flex items-center gap-1 rounded-full bg-secondary text-secondary-foreground px-4 py-2 font-bold">
+         <button onClick={() => setOpen(true)} disabled={!!loadError} data-testid="button-add-card" className="ms-auto inline-flex items-center gap-1 rounded-full bg-secondary text-secondary-foreground px-4 py-2 font-bold disabled:opacity-40">
           <Plus className="size-4" aria-hidden /> بطاقة جديدة
         </button>
       </div>
@@ -139,13 +163,13 @@ export default function AacPage() {
               onClick={() => tap(c)}
               data-testid={`card-aac-${c.id}`}
               className="tap w-full aspect-square rounded-[2rem] border-2 flex flex-col items-center justify-center gap-2"
-              style={{ background: CATS[c.category].bg, borderColor: CATS[c.category].ring }}
+               style={{ background: categories[c.category]?.bg ?? CATS.needs.bg, borderColor: categories[c.category]?.ring ?? CATS.needs.ring }}
             >
               <span className="text-6xl sm:text-7xl leading-none" aria-hidden>{c.emoji}</span>
               <span className="text-xl font-bold text-[#1f3a44]">{c.label}</span>
             </button>
             {c.custom && (
-              <button onClick={() => removeCustom(c.id)} aria-label={`حذف بطاقة ${c.label}`} data-testid={`button-delete-card-${c.id}`} className="absolute top-2 start-2 grid size-9 place-items-center rounded-full bg-card/90 text-[#881337]">
+               <button onClick={() => removeCustom(c.id)} disabled={!!loadError} aria-label={`حذف بطاقة ${c.label}`} data-testid={`button-delete-card-${c.id}`} className="absolute top-2 start-2 grid size-9 place-items-center rounded-full bg-card/90 text-[#881337] disabled:opacity-40">
                 <Trash2 className="size-4" aria-hidden />
               </button>
             )}
@@ -156,6 +180,12 @@ export default function AacPage() {
       <AddCardDialog
         open={open}
         onOpenChange={setOpen}
+        categories={categories}
+        onCreateCategory={(name) => {
+          const category = saveCustomCategory(name);
+          setCustomCategories((current) => [...current, category]);
+          return category;
+        }}
         onAdd={(card) => {
           const next = [...custom, card];
           saveCustomCards(next);
@@ -166,11 +196,45 @@ export default function AacPage() {
   );
 }
 
-function AddCardDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenChange: (o: boolean) => void; onAdd: (c: AacCard) => void }) {
+function AddCardDialog({
+  open, onOpenChange, onAdd, categories, onCreateCategory,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onAdd: (c: AacCard) => void;
+  categories: Record<string, CategoryStyle>;
+  onCreateCategory: (name: string) => CustomCategory;
+}) {
   const [label, setLabel] = useState('');
   const [emoji, setEmoji] = useState('');
   const [category, setCategory] = useState<Category>('needs');
   const [error, setError] = useState('');
+  const [categoryError, setCategoryError] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [categoryName, setCategoryName] = useState('');
+
+  function createCategory() {
+    try {
+      const created = onCreateCategory(categoryName);
+      setCategory(created.id);
+      setCategoryName('');
+      setCategoryError('');
+      setAddingCategory(false);
+    } catch (err) {
+      setCategoryError(err instanceof StorageError ? err.message : 'تعذّر حفظ الفئة.');
+    }
+  }
+
+  function changeOpen(next: boolean) {
+    if (!next) {
+      setPickerOpen(false);
+      setAddingCategory(false);
+      setCategoryName('');
+      setCategoryError('');
+    }
+    onOpenChange(next);
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -181,15 +245,15 @@ function AddCardDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenCha
       setLabel('');
       setEmoji('');
       setError('');
-      onOpenChange(false);
+       changeOpen(false);
     } catch (err) {
       setError(err instanceof StorageError ? err.message : 'تعذّر حفظ البطاقة.');
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="rounded-3xl bg-card text-right">
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogContent dir="rtl" className="rounded-3xl bg-card text-right max-h-[90vh] overflow-y-auto">
         <DialogHeader className="text-right sm:text-right">
           <DialogTitle className="font-display text-2xl">بطاقة جديدة</DialogTitle>
           <DialogDescription>تُحفظ على هذا الجهاز فقط.</DialogDescription>
@@ -201,19 +265,44 @@ function AddCardDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenCha
           </div>
           <div>
             <label htmlFor="card-emoji" className="font-bold">الرمز التعبيري</label>
-            <input id="card-emoji" value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={8} placeholder="🍎" data-testid="input-card-emoji" className="mt-1 w-full rounded-2xl border-2 border-input bg-background px-4 py-3 text-3xl" />
+            <div className="mt-1 flex gap-2">
+              <input id="card-emoji" value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={8} placeholder="🍎" data-testid="input-card-emoji" className="min-w-0 flex-1 rounded-2xl border-2 border-input bg-background px-4 py-3 text-3xl" />
+              <button type="button" onClick={() => setPickerOpen((previous) => !previous)} aria-label="اختيار رمز تعبيري" aria-expanded={pickerOpen} aria-controls="card-emoji-picker" data-testid="button-emoji-picker" className="grid size-14 shrink-0 place-items-center rounded-2xl border-2 border-primary bg-secondary text-primary">
+                <Plus aria-hidden />
+              </button>
+            </div>
+            {pickerOpen && (
+              <div id="card-emoji-picker" role="group" aria-label="اختاري رمزاً تعبيرياً" className="mt-2 grid grid-cols-6 gap-1 rounded-2xl border-2 border-border bg-background p-2">
+                {EMOJIS.map(({ emoji: choice, name }) => (
+                  <button key={choice} type="button" onClick={() => { setEmoji(choice); setPickerOpen(false); }} aria-label={name} aria-pressed={emoji === choice} data-testid={`button-pick-emoji-${name}`} className="grid size-10 place-items-center rounded-xl text-2xl hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary" >
+                    <span aria-hidden>{choice}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <fieldset>
             <legend className="font-bold">الفئة</legend>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              {(Object.keys(CATS) as Category[]).map((k) => (
-                <label key={k} className="flex items-center gap-2 rounded-2xl border-2 px-3 py-2 cursor-pointer font-semibold" style={{ background: CATS[k].bg, borderColor: category === k ? '#1f3a44' : CATS[k].ring }}>
+              {(Object.keys(categories) as Category[]).map((k) => (
+                <label key={k} className="flex items-center gap-2 rounded-2xl border-2 px-3 py-2 cursor-pointer font-semibold" style={{ background: categories[k].bg, borderColor: category === k ? '#1f3a44' : categories[k].ring }}>
                   <input type="radio" name="cat" value={k} checked={category === k} onChange={() => setCategory(k)} data-testid={`radio-cat-${k}`} />
-                  {CATS[k].label}
+                  {categories[k].label}
                 </label>
               ))}
             </div>
           </fieldset>
+          <div>
+            <button type="button" onClick={() => { setAddingCategory((previous) => !previous); setCategoryError(''); }} aria-expanded={addingCategory} aria-controls="new-category-fields" data-testid="button-new-category" className="rounded-2xl border-2 border-primary px-4 py-2 font-bold text-primary">+ فئة جديدة</button>
+            {addingCategory && (
+              <div id="new-category-fields" className="mt-2 flex flex-wrap gap-2">
+                <label htmlFor="new-category-name" className="w-full font-semibold">اسم الفئة الجديدة</label>
+                <input id="new-category-name" value={categoryName} onChange={(e) => { setCategoryName(e.target.value); setCategoryError(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); createCategory(); } }} maxLength={30} data-testid="input-new-category" className="min-w-0 flex-1 rounded-2xl border-2 border-input bg-background px-4 py-2" />
+                <button type="button" onClick={createCategory} data-testid="button-save-category" className="rounded-2xl bg-secondary px-4 py-2 font-bold">إضافة الفئة</button>
+              </div>
+            )}
+            {categoryError && <p role="alert" data-testid="error-category" className="mt-1 text-destructive font-semibold">{categoryError}</p>}
+          </div>
           {error && <p role="alert" className="text-destructive font-semibold">{error}</p>}
           <button type="submit" data-testid="button-save-card" className="w-full rounded-2xl bg-primary text-primary-foreground py-3 font-bold text-lg">حفظ البطاقة</button>
         </form>

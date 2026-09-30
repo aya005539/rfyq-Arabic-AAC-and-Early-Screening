@@ -11,7 +11,13 @@ export interface ScreeningReport {
   manual?: boolean;
 }
 
-export type Category = 'needs' | 'emotions' | 'activities' | 'social';
+export const STANDARD_CATEGORIES = ['needs', 'emotions', 'activities', 'social'] as const;
+export type Category = (typeof STANDARD_CATEGORIES)[number] | `custom-${string}`;
+
+export interface CustomCategory {
+  id: `custom-${string}`;
+  label: string;
+}
 
 export interface AacCard {
   id: string;
@@ -23,6 +29,8 @@ export interface AacCard {
 
 const REPORTS_KEY = 'rafiq.reports.v1';
 const CARDS_KEY = 'rafiq.customCards.v1';
+const CATEGORIES_KEY = 'rafiq.customCategories.v1';
+const STANDARD_CATEGORY_LABELS = ['احتياجات', 'مشاعر', 'أنشطة', 'اجتماعي'];
 
 export class StorageError extends Error {}
 
@@ -67,8 +75,61 @@ export function deleteReport(id: string) {
   write(REPORTS_KEY, loadReports().filter((r) => r.id !== id));
 }
 
-export const loadCustomCards = () => read<AacCard[]>(CARDS_KEY, []);
+const normalizedCategoryName = (name: string) =>
+  name.trim().replace(/\s+/g, ' ').replace(/[\u0640\u064B-\u065F\u0670]/g, '').toLocaleLowerCase();
+
+function validateCategories(value: unknown): CustomCategory[] {
+  if (!Array.isArray(value)) throw new StorageError('بيانات الفئات المحفوظة غير صالحة.');
+  const names = new Set(STANDARD_CATEGORY_LABELS.map(normalizedCategoryName));
+  const ids = new Set<string>();
+  for (const item of value) {
+    if (
+      !item || typeof item !== 'object' ||
+      typeof item.id !== 'string' || !/^custom-[\w-]+$/.test(item.id) ||
+      typeof item.label !== 'string' || !item.label.trim() ||
+      item.label !== item.label.trim().replace(/\s+/g, ' ') ||
+      Array.from(item.label).length > 30 ||
+      names.has(normalizedCategoryName(item.label)) || ids.has(item.id)
+    ) throw new StorageError('بيانات الفئات المحفوظة غير صالحة.');
+    names.add(normalizedCategoryName(item.label));
+    ids.add(item.id);
+  }
+  return value as CustomCategory[];
+}
+
+export function loadCustomCategories(): CustomCategory[] {
+  return validateCategories(read<unknown>(CATEGORIES_KEY, []));
+}
+
+export function saveCustomCategory(name: string): CustomCategory {
+  const label = name.trim().replace(/\s+/g, ' ');
+  if (!label || Array.from(label).length > 30) {
+    throw new StorageError('اكتبي اسم فئة من ١ إلى ٣٠ حرفاً.');
+  }
+  const existing = loadCustomCategories();
+  if (STANDARD_CATEGORY_LABELS.some((standard) => normalizedCategoryName(standard) === normalizedCategoryName(label)) ||
+      existing.some((category) => normalizedCategoryName(category.label) === normalizedCategoryName(label))) {
+    throw new StorageError('هذه الفئة موجودة بالفعل.');
+  }
+  const category: CustomCategory = { id: `custom-${newId()}`, label };
+  write(CATEGORIES_KEY, [...existing, category]);
+  return category;
+}
+
+export function loadCustomCards(): AacCard[] {
+  const cards = read<unknown>(CARDS_KEY, []);
+  if (!Array.isArray(cards)) throw new StorageError('بيانات البطاقات المحفوظة غير صالحة.');
+  const categories = new Set<string>([...STANDARD_CATEGORIES, ...loadCustomCategories().map((cat) => cat.id)]);
+  if (cards.some((card) => !card || typeof card !== 'object' || typeof card.category !== 'string' || !categories.has(card.category))) {
+    throw new StorageError('تحتوي البطاقات المحفوظة على فئة غير معروفة. لم يُحذف أي شيء.');
+  }
+  return cards as AacCard[];
+}
 export function saveCustomCards(cards: AacCard[]) {
+  const categories = new Set<string>([...STANDARD_CATEGORIES, ...loadCustomCategories().map((cat) => cat.id)]);
+  if (cards.some((card) => !card || !categories.has(card.category))) {
+    throw new StorageError('لا يمكن حفظ بطاقة بفئة غير معروفة.');
+  }
   write(CARDS_KEY, cards);
 }
 

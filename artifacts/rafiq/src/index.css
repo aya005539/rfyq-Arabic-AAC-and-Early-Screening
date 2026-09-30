@@ -1,13 +1,55 @@
-@import '@fontsource/ibm-plex-sans-arabic/400.css';
-@import '@fontsource/ibm-plex-sans-arabic/500.css';
-@import '@fontsource/ibm-plex-sans-arabic/600.css';
-@import '@fontsource/ibm-plex-sans-arabic/700.css';
 @import '@fontsource/reem-kufi/500.css';
 @import '@fontsource/reem-kufi/600.css';
 @import '@fontsource/reem-kufi/700.css';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
+
+@font-face {
+  font-family: Tajawal;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/tajawal-400-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: Tajawal;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/tajawal-400-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: Tajawal;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/tajawal-500-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: Tajawal;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/tajawal-500-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: Tajawal;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/tajawal-700-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: Tajawal;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/tajawal-700-latin.woff2') format('woff2');
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -147,7 +189,7 @@
   --chart-4: 4 55% 50%;
   --chart-5: 260 30% 55%;
 
-  --app-font-sans: 'IBM Plex Sans Arabic', sans-serif;
+  --app-font-sans: Tajawal, sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 1rem; /* 8px */
@@ -439,8 +481,9 @@
   }
 }
 
-:root{--font-display:'Reem Kufi','IBM Plex Sans Arabic',sans-serif}
+:root{--font-display:Tajawal,sans-serif}
 .font-display{font-family:var(--font-display)}
+.font-brand{font-family:'Reem Kufi',Tajawal,sans-serif}
 body{line-height:1.75;background-image:radial-gradient(circle at 90% -10%,hsl(24 80% 90%/.7),transparent 45%),radial-gradient(circle at 0% 100%,hsl(178 35% 88%/.6),transparent 40%);background-attachment:fixed;min-height:100dvh}
 :focus-visible{outline:3px solid hsl(var(--ring));outline-offset:3px;border-radius:12px}
 .skip-link{position:absolute;inset-inline-start:1rem;top:-4rem;z-index:100;background:hsl(var(--primary));color:hsl(var(--primary-foreground));padding:.6rem 1rem;border-radius:12px;transition:top .2s}

@@ -1,0 +1,26 @@
+Please execute the following full UI text, font, modal, and speech quality updates:
+
+1. Speech Synthesis (TTS) Clarity & Natural Voice Improvements:
+   - Add full Arabic diacritics/tashkeel to all standard card labels and spoken text payloads (e.g., "عَصِيرٌ", "مَاءٌ", "أُرِيدُ") so the Arabic voice engine pronounces words clearly and naturally without sounding robotic.
+   - Adjust speech utterance properties: set rate to 0.85 (slightly slower for children clarity) and pitch to 1.0.
+   - Dynamically select the best quality Arabic voice available from speechSynthesis.getVoices() (preferring Google/Microsoft Arabic voices).
+
+2. Typography & Readability Improvements:
+   - Change the body font family for questions, card labels, notes, and subtexts to a clean, highly readable modern Arabic font ('Tajawal' or 'Cairo').
+   - Keep decorative fonts ONLY for the main header title ('رفيق').
+
+3. Add New Card Modal Enhancements:
+   - In "الرمز التعبيري", add an interactive Emoji Picker button (+) allowing users to pick emojis easily.
+   - In "الفئة", add a "+ فئة جديدة" (Add Custom Category) option that reveals a text input to create new categories dynamically.
+
+4. Page Text & Disclaimer Updates:
+   - In M-CHAT-R page note box, update text to:
+     "هذه الأسئلة مبنية على أداة المسح المبكر (M-CHAT-R) كاستبيان أولي استرشادي، ولا تُعد تشخيصاً طبياً نهائياً أو بديلاً عن استشارة الأخصائي الطبي وتطبيقه لأداة المتابعة الرسمية."
+   - Under "لوحة التواصل" change text to:
+     "بطاقات كبيرة ملونة تخرج صوتاً عربياً واضحاً لمساعدة طفلك على التعبير عن احتياجاته."
+   - Under "المسح المبكر التفاعلي" change text to:
+     "أجيبي عن 20 سؤالاً (16-30 شهراً) لحساب مؤشر المسح وحفظ التقرير. أداة استرشادية أولية وليست تشخيصاً طبياً معتمداً."
+   - Update "بلا حسابات" feature card to:
+     "خصوصية وأمان تام: تُحفظ التقارير والبطاقات على جهازك فقط، ويعمل التطبيق والنطق بالكامل محلياً دون الحاجة لإنترنت."
+   - Update "هادئ للحواس" feature card to:
+     "تصميم مهدئ للحواس: ألوان ناعمة وواجهة خالية من المؤثرات المشتتة لتوفير تجربة مريحة وآمنة للطفل."
