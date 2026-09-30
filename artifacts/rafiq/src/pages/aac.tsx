@@ -1,4 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Picker from 'emoji-picker-element/picker';
+import arabicPickerLabels from 'emoji-picker-element/i18n/ar';
+import emojiDataUrl from 'emoji-picker-element-data/en/emojibase/data.json?url';
 import { Volume2, Trash2, Plus, Delete, AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cancelSpeech, playCardAudio, unlockSpeechAudio } from '@/lib/speech';
@@ -16,17 +19,6 @@ const CUSTOM_COLORS = [
   { bg: '#CCFBF1', ring: '#5EEAD4' },
   { bg: '#E0E7FF', ring: '#A5B4FC' },
   { bg: '#FFEDD5', ring: '#FDBA74' },
-];
-
-const EMOJIS = [
-  { emoji: '🍎', name: 'تفاحة' }, { emoji: '🍽️', name: 'طعام' }, { emoji: '🥛', name: 'حليب' },
-  { emoji: '🧃', name: 'عصير' }, { emoji: '💧', name: 'ماء' }, { emoji: '🚽', name: 'حمام' },
-  { emoji: '😴', name: 'نوم' }, { emoji: '😊', name: 'سعيد' }, { emoji: '😢', name: 'حزين' },
-  { emoji: '😠', name: 'غاضب' }, { emoji: '🥱', name: 'متعب' }, { emoji: '🧸', name: 'لعب' },
-  { emoji: '📺', name: 'تلفاز' }, { emoji: '🌳', name: 'خارج المنزل' }, { emoji: '🎨', name: 'رسم' },
-  { emoji: '🙋', name: 'أريد' }, { emoji: '👍', name: 'نعم' }, { emoji: '✋', name: 'لا' },
-  { emoji: '🤝', name: 'مساعدة' }, { emoji: '🤗', name: 'حضن' }, { emoji: '❤️', name: 'حب' },
-  { emoji: '👋', name: 'مرحباً' }, { emoji: '🚗', name: 'سيارة' }, { emoji: '🏠', name: 'بيت' },
 ];
 
 const DEFAULTS: AacCard[] = [
@@ -211,8 +203,33 @@ function AddCardDialog({
   const [error, setError] = useState('');
   const [categoryError, setCategoryError] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerContainer = useRef<HTMLDivElement>(null);
   const [addingCategory, setAddingCategory] = useState(false);
   const [categoryName, setCategoryName] = useState('');
+
+  useEffect(() => {
+    if (!pickerOpen || !pickerContainer.current) return;
+    // Construct with the bundled data URL before connecting, so the picker never
+    // requests its default CDN URL (including on a fresh offline installation).
+    const picker = new Picker({
+      dataSource: emojiDataUrl,
+      locale: 'en',
+      i18n: arabicPickerLabels,
+    });
+    picker.classList.add('light');
+    picker.setAttribute('dir', 'rtl');
+    const chooseEmoji = (event: CustomEvent<{ unicode: string }>) => {
+      setEmoji(event.detail.unicode);
+      setError('');
+      setPickerOpen(false);
+    };
+    picker.addEventListener('emoji-click', chooseEmoji);
+    pickerContainer.current.appendChild(picker);
+    return () => {
+      picker.removeEventListener('emoji-click', chooseEmoji);
+      picker.remove();
+    };
+  }, [pickerOpen]);
 
   function createCategory() {
     try {
@@ -272,12 +289,9 @@ function AddCardDialog({
               </button>
             </div>
             {pickerOpen && (
-              <div id="card-emoji-picker" role="group" aria-label="اختاري رمزاً تعبيرياً" className="mt-2 grid grid-cols-6 gap-1 rounded-2xl border-2 border-border bg-background p-2">
-                {EMOJIS.map(({ emoji: choice, name }) => (
-                  <button key={choice} type="button" onClick={() => { setEmoji(choice); setPickerOpen(false); }} aria-label={name} aria-pressed={emoji === choice} data-testid={`button-pick-emoji-${name}`} className="grid size-10 place-items-center rounded-xl text-2xl hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary" >
-                    <span aria-hidden>{choice}</span>
-                  </button>
-                ))}
+              <div id="card-emoji-picker" role="group" aria-label="اختاري رمزاً تعبيرياً" className="mt-2 min-w-0 max-w-full">
+                <p className="mb-2 text-sm text-muted-foreground">ابحثي بالإنجليزية أو تصفحي الفئات لاختيار الرمز.</p>
+                <div ref={pickerContainer} className="w-full [&_emoji-picker]:block [&_emoji-picker]:h-[min(340px,55vh)] [&_emoji-picker]:w-full [&_emoji-picker]:max-w-full [&_emoji-picker]:[--num-columns:6] [&_emoji-picker]:[--emoji-size:1.5rem] [&_emoji-picker]:[--emoji-padding:0.25rem]" />
               </div>
             )}
           </div>

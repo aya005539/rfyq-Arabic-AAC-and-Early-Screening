@@ -78,6 +78,8 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "emoji-picker-element": "^1.29.1",
+    "emoji-picker-element-data": "^1.8.0",
     "espeak-ng": "1.0.2"
   }
 }

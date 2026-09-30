@@ -4,6 +4,11 @@ let source: AudioBufferSourceNode | null = null;
 let worker: Worker | null = null;
 let cleanup: (() => void) | null = null;
 
+// Keep vocalization on the cards; speech engines receive unvocalized text.
+export function getPhoneticText(text: string): string {
+  return text.replace(/[\u064B-\u0652]/g, '').trim();
+}
+
 function preferredArabicVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
   return voices
     .filter((voice) => /^ar(?:[-_]|$)/i.test(voice.lang))
@@ -70,7 +75,8 @@ export function cancelSpeech(): void {
 export function playCardAudio(text: string): void {
   unlockSpeechAudio();
   cancelSpeech();
-  if (!text.trim()) return;
+  const phoneticText = getPhoneticText(text);
+  if (!phoneticText) return;
   const request = generation;
   const active = () => request === generation;
   let fellBack = false;
@@ -80,7 +86,7 @@ export function playCardAudio(text: string): void {
     cleanup?.();
     cleanup = null;
     try { window.speechSynthesis?.cancel(); } catch { /* Browser policy. */ }
-    try { getWorker().postMessage({ id: request, text }); } catch { /* Keep board usable. */ }
+    try { getWorker().postMessage({ id: request, text: phoneticText }); } catch { /* Keep board usable. */ }
   }
 
   const synth = window.speechSynthesis;
@@ -95,7 +101,7 @@ export function playCardAudio(text: string): void {
     try {
       const voice = preferredArabicVoice(synth.getVoices());
       if (!voice) { playEmbedded(); return; }
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(phoneticText);
       utterance.lang = voice.lang;
       utterance.voice = voice;
       utterance.rate = 0.85;
